@@ -28,15 +28,15 @@
 | **9. Pilote** | S | Corrections issues d'un vrai usage | L'entreprise de maçonnerie pilote change ses horaires, ajoute une réalisation et restaure une version, sans aide. |
 | **10. Confort** | M | Demandes en français, traduction par IA, statistiques sans cookie | Chaque proposition de l'IA passe par un aperçu, et le plafond de coût est respecté. |
 
-### Où on en est (06/12/2026)
+### Où on en est (07/12/2026)
 
 Sprints 0 à 7 codés en local, **à essayer et valider par Steph**. Rien n'est en
 ligne.
 
 | Contrôle | Résultat |
 | --- | --- |
-| Tests unitaires et d'intégration | 103 réussis |
-| Parcours dans un vrai navigateur | 12 réussis, dont les trois gestes de réussite de la V1 |
+| Tests unitaires et d'intégration | 112 réussis |
+| Parcours dans un vrai navigateur | 13 réussis, dont les trois gestes de réussite de la V1 |
 | Import de la copie locale de LTF | 103 contenus et 36 médias ; relancé, aucun doublon |
 | Affichage principal, mobile ralenti | 0,8 s avec trois photos (objectif : 2,5 s), mesuré en local avec des photos de test très légères |
 | JavaScript d'une page publique | 143 Ko (objectif : 150 Ko), donc peu de marge |
@@ -47,9 +47,9 @@ Reste à faire dans ces sprints :
 - **CI** (sprint 0) : les tests se lancent à la main.
 - **Vérification humaine** : édition sur un vrai téléphone, photos réelles,
   lecteurs audio et vidéo, glisser-déposer à la souris (testé au clavier).
-- **Formulaire** : les messages arrivent dans le back-office, sans e-mail.
-- **Comptes** : ni mot de passe oublié, ni codes de secours pour la double
-  authentification.
+- **E-mails** : formulaire et mot de passe oublié testés avec un faux serveur
+  seulement. Reste un envoi réel depuis `contact@kadath.fr`, adresse provisoire
+  tant que le domaine n'est pas choisi.
 - **Import** : en ligne de commande seulement ; menus et contenus d'extensions
   non repris.
 - **Page introuvable** : en français seulement.

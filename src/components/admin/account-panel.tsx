@@ -8,7 +8,10 @@ import {
   startTotpAction,
 } from '@/app/manage/actions'
 
-export function AccountPanel({ email, hasTotp }: { email: string; hasTotp: boolean }) {
+type Props = { email: string; hasTotp: boolean; recoveryCount: number }
+
+export function AccountPanel({ email, hasTotp, recoveryCount }: Props) {
+  const [codes, setCodes] = useState<string[]>([])
   const [setup, setSetup] = useState<{ secret: string; qr: string } | null>(null)
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null)
 
@@ -28,11 +31,14 @@ export function AccountPanel({ email, hasTotp }: { email: string; hasTotp: boole
   async function confirm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const code = String(new FormData(event.currentTarget).get('code') ?? '')
+    const form = event.currentTarget
     const result = hasTotp
       ? await disableTotpAction(code)
       : await enableTotpAction({ secret: setup?.secret, code })
     if (!result.ok) return setMessage({ error: true, text: result.error })
+    form.reset()
     setSetup(null)
+    setCodes(result.data ?? [])
     setMessage({
       error: false,
       text: hasTotp ? 'Double authentification retirée.' : 'Double authentification active.',
@@ -74,6 +80,35 @@ export function AccountPanel({ email, hasTotp }: { email: string; hasTotp: boole
             ? 'Active : un code de ton téléphone est demandé à chaque connexion.'
             : 'Un code de ton téléphone en plus du mot de passe. Recommandé pour le propriétaire.'}
         </p>
+        {codes.length > 0 && (
+          <div className="warning stack">
+            <p>
+              <strong>Note ces codes de secours maintenant</strong>, ailleurs que sur ton téléphone.
+              Ils ne seront plus affichés. Chacun remplace une fois le code du téléphone, si tu le
+              perds.
+            </p>
+            <ul className="recovery-codes">
+              {codes.map((value) => (
+                <li key={value}>
+                  <code>
+                    {value.slice(0, 5)} {value.slice(5)}
+                  </code>
+                </li>
+              ))}
+            </ul>
+            <div>
+              <button type="button" onClick={() => setCodes([])}>
+                C'est noté
+              </button>
+            </div>
+          </div>
+        )}
+        {hasTotp && codes.length === 0 && (
+          <p className="help">
+            Codes de secours restants : {recoveryCount}. Pour en avoir de nouveaux, retire la double
+            authentification puis réactive-la.
+          </p>
+        )}
         {!hasTotp && !setup && (
           <div>
             <button type="button" onClick={start}>
@@ -93,12 +128,12 @@ export function AccountPanel({ email, hasTotp }: { email: string; hasTotp: boole
               </>
             )}
             <label className="field">
-              Code à 6 chiffres
+              {hasTotp ? 'Code du téléphone ou de secours' : 'Code à 6 chiffres'}
               <input
                 name="code"
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                maxLength={7}
+                maxLength={20}
                 required
               />
             </label>

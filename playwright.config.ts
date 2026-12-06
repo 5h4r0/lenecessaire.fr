@@ -6,6 +6,11 @@ const env = {
   SITE_URL: 'http://localhost:3101',
   APP_SECRET: 'secret-de-test-uniquement-0123456789',
   USER_PASSWORD: 'motdepasse-de-test',
+  SMTP_HOST: '127.0.0.1',
+  SMTP_PORT: '2525',
+  SMTP_USER: '',
+  SMTP_PASSWORD: '',
+  MAIL_FROM: 'contact@site.test',
   HOSTNAME: '127.0.0.1',
   PORT: '3101',
 }

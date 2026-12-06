@@ -1,4 +1,11 @@
-import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
+import {
+  createHash,
+  createHmac,
+  randomBytes,
+  randomInt,
+  scrypt,
+  timingSafeEqual,
+} from 'node:crypto'
 
 const SCRYPT = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }
 
@@ -21,6 +28,10 @@ export async function verifyPassword(password: string, stored: string): Promise<
   const actual = await derive(password, Buffer.from(salt, 'hex'))
   return expected.length === actual.length && timingSafeEqual(expected, actual)
 }
+
+/** Code à recopier à la main : des chiffres seulement, pour le clavier des téléphones. */
+export const randomDigits = (length: number): string =>
+  Array.from({ length }, () => randomInt(10)).join('')
 
 export const randomToken = (): string => randomBytes(32).toString('base64url')
 export const sha256 = (value: string): string => createHash('sha256').update(value).digest('hex')

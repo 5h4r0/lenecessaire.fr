@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { after } from 'next/server'
 import { z } from 'zod'
 import { documentContentSchema } from '@/blocks/schema'
 import { PRODUCT_NAME } from '@/core/brand'
@@ -13,10 +14,12 @@ import { clearSessionCookie, readToken, requireAction, setSessionCookie } from '
 import * as auth from '@/server/auth'
 import { db } from '@/server/db'
 import * as documents from '@/server/documents'
+import { isMailReady, sendMail } from '@/server/mail'
 import * as media from '@/server/media'
+import { allowAttempt } from '@/server/rate-limit'
 import { patchSettings } from '@/server/settings'
 import { applyStarter } from '@/server/starter'
-import { createTotpSecret, totpUri, verifyTotp } from '@/server/totp'
+import { createTotpSecret, totpUri } from '@/server/totp'
 
 export type Result<T = null> = { ok: true; data: T } | { ok: false; error: string }
 
@@ -43,7 +46,7 @@ const refreshSite = () => revalidatePath('/', 'layout')
 const loginSchema = z.object({
   email: z.string().max(300),
   password: z.string().max(200),
-  code: z.string().max(10).default(''),
+  code: z.string().max(20).default(''),
 })
 
 export type LoginState = { error?: string; needsCode?: boolean; email?: string }
@@ -70,6 +73,54 @@ export async function logoutAction() {
   if (token) await auth.logout(token)
   await clearSessionCookie()
   redirect('/manage/login')
+}
+
+const emailInput = z.string().trim().min(1, 'Indique ton e-mail.').max(300)
+
+async function sendResetCode(email: string) {
+  const reset = await auth.createPasswordReset(email)
+  if (!reset) return
+  await sendMail({
+    to: [reset.email],
+    fromName: PRODUCT_NAME,
+    subject: 'Ton code pour changer de mot de passe',
+    text: [
+      `Ton code : ${reset.code.slice(0, 5)} ${reset.code.slice(5)}`,
+      '',
+      `Recopie-le dans la page « Mot de passe oublié ». Il est valable ${auth.RESET_MINUTES} minutes et ne sert qu’une fois.`,
+      '',
+      'Si tu n’as rien demandé, ignore cet e-mail et ne donne ce code à personne : ton mot de passe ne change pas.',
+    ].join('\n'),
+  })
+}
+
+export async function forgotPasswordAction(input: unknown): Promise<Result> {
+  try {
+    const email = emailInput.parse(input)
+    if (!isMailReady())
+      throw new UserError(
+        'L’envoi d’e-mails n’est pas encore réglé. Contacte la personne qui gère ton site.',
+      )
+    if (!(await allowAttempt(`forgot:ip:${clientIp(await headers())}`, 20, 3600)))
+      throw new UserError('Trop de demandes. Réessaie dans une heure.')
+    // Après la réponse : ni son contenu ni sa durée ne disent si le compte existe.
+    after(() => sendResetCode(email).catch((error) => console.error('E-mail non envoyé :', error)))
+    return { ok: true, data: null }
+  } catch (error) {
+    return { ok: false, error: errorMessage(error) }
+  }
+}
+
+export async function resetPasswordAction(input: unknown): Promise<Result> {
+  try {
+    const data = z
+      .object({ email: emailInput, code: z.string().max(20), password: auth.passwordSchema })
+      .parse(input)
+    await auth.resetPassword(data, clientIp(await headers()))
+    return { ok: true, data: null }
+  } catch (error) {
+    return { ok: false, error: errorMessage(error) }
+  }
 }
 
 // --- Contenus --------------------------------------------------------------
@@ -314,31 +365,18 @@ export async function startTotpAction() {
 
 export async function enableTotpAction(input: unknown) {
   return run('EDITOR', async (user) => {
-    if (user.hasTotp) throw new UserError('La double authentification est déjà active.')
     const data = z
-      .object({ secret: z.string().regex(/^[A-Z2-7]{32}$/), code: z.string().max(10) })
+      .object({ secret: z.string().regex(/^[A-Z2-7]{32}$/), code: z.string().max(20) })
       .parse(input)
-    const step = verifyTotp(data.secret, data.code.replace(/\s/g, ''), 0)
-    if (step === null) throw new UserError('Code incorrect. Vérifie l’heure de ton téléphone.')
-    await db.user.update({
-      where: { id: user.id },
-      data: { totpSecret: data.secret, totpLastStep: step },
-    })
+    const codes = await auth.enableTotp(user.id, data.secret, data.code)
     revalidatePath('/manage/account')
-    return null
+    return codes
   })
 }
 
 export async function disableTotpAction(input: unknown) {
   return run('EDITOR', async (user) => {
-    const code = z.string().max(10).parse(input)
-    const row = await db.user.findUniqueOrThrow({
-      where: { id: user.id },
-      select: { totpSecret: true, totpLastStep: true },
-    })
-    if (!row.totpSecret || verifyTotp(row.totpSecret, code, row.totpLastStep) === null)
-      throw new UserError('Code incorrect.')
-    await db.user.update({ where: { id: user.id }, data: { totpSecret: null } })
+    await auth.disableTotp(user.id, z.string().max(20).parse(input))
     revalidatePath('/manage/account')
     return null
   })

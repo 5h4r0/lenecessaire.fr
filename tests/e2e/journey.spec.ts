@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import sharp from 'sharp'
 import { totpCode } from '../../src/server/totp'
+import { startSmtp } from '../smtp'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -17,6 +18,12 @@ const photo = (name: string, background: string) =>
     .jpeg()
     .toBuffer()
     .then((buffer) => ({ name, mimeType: 'image/jpeg', buffer }))
+
+let smtp: Awaited<ReturnType<typeof startSmtp>>
+test.beforeAll(async () => {
+  smtp = await startSmtp(2525)
+})
+test.afterAll(() => smtp.close())
 
 let errors: string[] = []
 test.beforeEach(({ page }) => {
@@ -216,6 +223,8 @@ test('le formulaire arrive dans les messages', async ({ page }) => {
   await login(page)
   await page.goto('/manage/messages')
   await expect(page.getByText('je voudrais un devis')).toBeVisible()
+  await expect.poll(() => smtp.received.at(-1)?.text ?? '').toContain('je voudrais un devis')
+  expect(smtp.received.at(-1)?.to).toEqual(['proprio@test.fr'])
 })
 
 test('traduire une page et passer d’une langue à l’autre', async ({ page }) => {
@@ -286,6 +295,8 @@ test('la double authentification demande un code, et un code ne sert qu’une fo
   await page.getByLabel('Code à 6 chiffres').fill(totpCode(secret, step))
   await page.getByRole('button', { name: 'Confirmer' }).click()
   await expect(page.getByText('Double authentification active.')).toBeVisible()
+  await expect(page.locator('.recovery-codes li')).toHaveCount(8)
+  const recovery = (await page.locator('.recovery-codes li').first().textContent()) ?? ''
 
   await page.context().clearCookies()
   await page.goto('/manage/login')
@@ -302,6 +313,45 @@ test('la double authentification demande un code, et un code ne sert qu’une fo
   await expect(page).toHaveURL(/login/)
   await submit(totpCode(secret, step + 1))
   await expect(page.getByRole('heading', { name: /Bonjour/ })).toBeVisible()
+
+  // Téléphone perdu : un code de secours ouvre la session.
+  await page.context().clearCookies()
+  await page.goto('/manage/login')
+  await submit()
+  await expect(page.getByLabel('Code de ton application')).toBeVisible()
+  await submit(recovery)
+  await expect(page.getByRole('heading', { name: /Bonjour/ })).toBeVisible()
+  await page.goto('/manage/account')
+  await expect(page.getByText('Codes de secours restants : 7')).toBeVisible()
+})
+
+test('mot de passe oublié : un code par e-mail, sans révéler les comptes', async ({ page }) => {
+  const ask = async (email: string) => {
+    await page.goto('/manage/login')
+    await page.getByRole('link', { name: 'Mot de passe oublié ?' }).click()
+    await page.getByLabel('E-mail').fill(email)
+    await page.getByRole('button', { name: 'Recevoir un code' }).click()
+    await expect(page.getByText(`Si un compte existe pour ${email}`)).toBeVisible()
+  }
+  const before = smtp.received.length
+  await ask('inconnu@test.fr')
+  await ask('proprio@test.fr')
+  await expect.poll(() => smtp.received.length).toBe(before + 1)
+  const mail = smtp.received.at(-1)
+  expect(mail?.to).toEqual(['proprio@test.fr'])
+  expect(mail?.text).not.toContain('http')
+  const code = /Ton code : (\d{5} \d{5})/.exec(mail?.text ?? '')?.[1] ?? ''
+  const next = 'un-nouveau-motdepasse'
+  await page.getByLabel('Nouveau mot de passe').fill(next)
+  await page.getByLabel('Code reçu par e-mail').fill('00000 00000')
+  await page.getByRole('button', { name: 'Changer le mot de passe' }).click()
+  await expect(page.getByText('Code incorrect ou expiré.')).toBeVisible()
+  await page.getByLabel('Code reçu par e-mail').fill(code)
+  await page.getByRole('button', { name: 'Changer le mot de passe' }).click()
+  await expect(page.getByText('Ton mot de passe est changé.')).toBeVisible()
+  process.env.USER_PASSWORD = next
+  await page.getByRole('link', { name: 'Se connecter' }).click()
+  await login(page)
 })
 
 test('remplacer la démonstration par un autre métier', async ({ page }) => {

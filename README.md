@@ -33,6 +33,13 @@ pnpm user:create moi@exemple.fr "Mon nom"
 
 Le site est sur http://localhost:3100, le back-office sur `/manage`.
 
+## E-mails
+
+Les messages du formulaire et les codes de mot de passe oublié partent par SMTP,
+réglé par les lignes `SMTP_*` et `MAIL_FROM` de `.env` (redémarrer ensuite). Les
+messages vont à l'e-mail de l'entreprise (page « Mon activité »), sinon aux
+propriétaires du site.
+
 ## Contrôles
 
 ```bash

@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { UserError } from '@/core/errors'
 import { db } from './db'
 import { allowAttempt, clearAttempts } from './rate-limit'
-import { hashPassword, randomToken, sha256, verifyPassword } from './secrets'
+import { hashPassword, randomDigits, randomToken, sha256, sign, verifyPassword } from './secrets'
 import { verifyTotp } from './totp'
 
 export const SESSION_DAYS = 14
@@ -49,6 +49,139 @@ let decoyHash: Promise<string> | undefined
 
 const BAD_LOGIN = 'E-mail, mot de passe ou code incorrect.'
 
+const RECOVERY_CODES = 8
+const LONG_CODE = 10
+
+const cleanCode = (code: string): string => code.replace(/\s/g, '')
+
+// Signées avec le secret du serveur : une fuite de la base seule ne permet pas
+// de retrouver un code de dix chiffres en les essayant tous.
+const recoveryHash = (userId: string, code: string) => sign(`recovery:${userId}:${code}`)
+const resetHash = (userId: string, code: string) => sign(`reset:${userId}:${code}`)
+
+/** Accepte un code du téléphone ou un code de secours ; chacun ne sert qu'une fois. */
+async function consumeSecondFactor(
+  user: { id: string; totpSecret: string | null; totpLastStep: number },
+  input: string,
+): Promise<boolean> {
+  if (!user.totpSecret) return false
+  const code = cleanCode(input)
+  if (code.length === LONG_CODE) {
+    const hash = recoveryHash(user.id, code)
+    const used = await db.$executeRaw`
+      UPDATE users SET recovery_codes = array_remove(recovery_codes, ${hash})
+      WHERE id = ${user.id}::uuid AND ${hash} = ANY(recovery_codes)`
+    return used === 1
+  }
+  const step = verifyTotp(user.totpSecret, code, user.totpLastStep)
+  if (step === null) return false
+  // La condition sur l'ancien intervalle empêche deux connexions simultanées
+  // avec le même code.
+  const claimed = await db.user.updateMany({
+    where: { id: user.id, totpLastStep: { lt: step } },
+    data: { totpLastStep: step },
+  })
+  return claimed.count === 1
+}
+
+/** Renvoie les codes de secours : c'est la seule fois où ils sont lisibles. */
+export async function enableTotp(userId: string, secret: string, code: string): Promise<string[]> {
+  const step = verifyTotp(secret, cleanCode(code), 0)
+  if (step === null) throw new UserError('Code incorrect. Vérifie l’heure de ton téléphone.')
+  const codes = Array.from({ length: RECOVERY_CODES }, () => randomDigits(LONG_CODE))
+  const enabled = await db.user.updateMany({
+    where: { id: userId, totpSecret: null },
+    data: {
+      totpSecret: secret,
+      totpLastStep: step,
+      recoveryCodes: codes.map((value) => recoveryHash(userId, value)),
+    },
+  })
+  if (enabled.count === 0) throw new UserError('La double authentification est déjà active.')
+  return codes
+}
+
+export async function countRecoveryCodes(userId: string): Promise<number> {
+  const user = await db.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { recoveryCodes: true },
+  })
+  return user.recoveryCodes.length
+}
+
+export async function disableTotp(userId: string, code: string): Promise<void> {
+  if (!(await allowAttempt(`totp:${userId}`, 10, 900)))
+    throw new UserError('Trop d’essais. Réessaie dans 15 minutes.')
+  const user = await db.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { id: true, totpSecret: true, totpLastStep: true },
+  })
+  if (!(await consumeSecondFactor(user, code))) throw new UserError('Code incorrect.')
+  await db.user.update({ where: { id: userId }, data: { totpSecret: null, recoveryCodes: [] } })
+}
+
+export const RESET_MINUTES = 30
+
+/**
+ * Prépare un code de mot de passe oublié. `null` si le compte n'existe pas ou a
+ * trop demandé : l'appelant doit répondre la même chose dans tous les cas.
+ */
+export async function createPasswordReset(
+  input: string,
+): Promise<{ email: string; code: string } | null> {
+  const email = input.trim().toLowerCase()
+  if (!(await allowAttempt(`forgot:account:${sha256(email)}`, 5, 3600))) return null
+  const user = await db.user.findFirst({
+    where: { email, deletedAt: null },
+    select: { id: true, email: true },
+  })
+  if (!user) return null
+  const code = randomDigits(LONG_CODE)
+  const data = {
+    codeHash: resetHash(user.id, code),
+    expiresAt: new Date(Date.now() + RESET_MINUTES * 60 * 1000),
+  }
+  // Une nouvelle demande remplace la précédente.
+  await db.passwordReset.upsert({
+    where: { userId: user.id },
+    create: { userId: user.id, ...data },
+    update: data,
+  })
+  return { email: user.email, code }
+}
+
+/** Ne connecte pas : la double authentification reste demandée ensuite. */
+export async function resetPassword(
+  input: { email: string; code: string; password: string },
+  ip: string,
+): Promise<void> {
+  const email = input.email.trim().toLowerCase()
+  const [byAccount, byIp] = await Promise.all([
+    allowAttempt(`reset:account:${sha256(email)}`, 10, 900),
+    allowAttempt(`reset:ip:${ip}`, 30, 900),
+  ])
+  if (!byAccount || !byIp) throw new UserError('Trop d’essais. Réessaie dans 15 minutes.')
+  // Calculé avant de chercher le compte, pour une durée de réponse semblable.
+  const passwordHash = await hashPassword(passwordSchema.parse(input.password))
+  const user = await db.user.findFirst({
+    where: { email, deletedAt: null },
+    select: { id: true },
+  })
+  const codeHash = resetHash(user?.id ?? '', cleanCode(input.code))
+  const done = await db.$transaction(async (tx) => {
+    if (!user) return false
+    const used = await tx.passwordReset.deleteMany({
+      where: { userId: user.id, codeHash, expiresAt: { gt: new Date() } },
+    })
+    if (used.count === 0) return false
+    await tx.user.update({ where: { id: user.id }, data: { passwordHash } })
+    await tx.session.deleteMany({ where: { userId: user.id } })
+    return true
+  })
+  if (!done) throw new UserError('Code incorrect ou expiré.')
+  await clearAttempts(`login:account:${sha256(email)}`)
+}
+
 export type LoginResult = { status: 'ok'; token: string; expiresAt: Date } | { status: 'totp' }
 
 export async function login(
@@ -73,15 +206,7 @@ export async function login(
 
   if (user.totpSecret) {
     if (!input.code) return { status: 'totp' }
-    const step = verifyTotp(user.totpSecret, input.code.replace(/\s/g, ''), user.totpLastStep)
-    if (step === null) throw new UserError(BAD_LOGIN)
-    // La condition sur l'ancien intervalle empêche deux connexions simultanées
-    // avec le même code.
-    const claimed = await db.user.updateMany({
-      where: { id: user.id, totpLastStep: { lt: step } },
-      data: { totpLastStep: step },
-    })
-    if (claimed.count === 0) throw new UserError(BAD_LOGIN)
+    if (!(await consumeSecondFactor(user, input.code))) throw new UserError(BAD_LOGIN)
   }
 
   await clearAttempts(accountKey)

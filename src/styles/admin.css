@@ -835,3 +835,12 @@
   height: 1.3rem;
   border-radius: 4px;
 }
+
+.admin .recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

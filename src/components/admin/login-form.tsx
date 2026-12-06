@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useActionState } from 'react'
 import { type LoginState, loginAction } from '@/app/manage/actions'
 
@@ -28,10 +29,13 @@ export function LoginForm() {
             name="code"
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={7}
+            maxLength={20}
             required
           />
-          <small>Ressaisis ton mot de passe, puis le code à 6 chiffres.</small>
+          <small>
+            Ressaisis ton mot de passe, puis le code à 6 chiffres. Téléphone perdu ? Saisis un code
+            de secours.
+          </small>
         </label>
       )}
       {state.error && (
@@ -42,6 +46,7 @@ export function LoginForm() {
       <button className="primary" type="submit" disabled={pending}>
         {pending ? 'Connexion…' : 'Se connecter'}
       </button>
+      <Link href="/manage/forgot">Mot de passe oublié ?</Link>
     </form>
   )
 }

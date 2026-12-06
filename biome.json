@@ -1,5 +1,15 @@
 {
-  "files": { "includes": ["**", "!**/src/generated", "!**/.next", "!**/data", "!**/*.md"] },
+  "files": {
+    "includes": [
+      "**",
+      "!**/src/generated",
+      "!**/.next",
+      "!**/data",
+      "!**/*.md",
+      "!next-env.d.ts",
+      "!test-results"
+    ]
+  },
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "linter": {
     "enabled": true,

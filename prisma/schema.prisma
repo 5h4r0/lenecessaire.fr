@@ -32,18 +32,21 @@ enum TermKind {
 }
 
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  email        String    @unique
-  name         String
-  passwordHash String    @map("password_hash")
-  role         Role      @default(EDITOR)
-  totpSecret   String?   @map("totp_secret")
+  id            String         @id @default(uuid()) @db.Uuid
+  email         String         @unique
+  name          String
+  passwordHash  String         @map("password_hash")
+  role          Role           @default(EDITOR)
+  totpSecret    String?        @map("totp_secret")
   /// Dernier intervalle TOTP accepté : un code ne sert qu'une fois.
-  totpLastStep Int       @default(0) @map("totp_last_step")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  deletedAt    DateTime? @map("deleted_at")
-  sessions     Session[]
-  versions     Version[]
+  totpLastStep  Int            @default(0) @map("totp_last_step")
+  /// Empreintes des codes de secours restants, si le téléphone est perdu.
+  recoveryCodes String[]       @default([]) @map("recovery_codes")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  deletedAt     DateTime?      @map("deleted_at")
+  sessions      Session[]
+  passwordReset PasswordReset?
+  versions      Version[]
 
   @@map("users")
 }
@@ -58,6 +61,16 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+/// Code de mot de passe oublié : un seul par compte, effacé dès qu'il a servi.
+model PasswordReset {
+  userId    String   @id @map("user_id") @db.Uuid
+  codeHash  String   @map("code_hash")
+  expiresAt DateTime @map("expires_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
 }
 
 /// Compteurs de limitation (connexion, formulaire), partagés entre processus.

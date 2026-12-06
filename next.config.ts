@@ -23,7 +23,7 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
-  serverExternalPackages: ['sharp', 'pg'],
+  serverExternalPackages: ['sharp', 'pg', 'nodemailer'],
   experimental: {
     cpus: 1,
     serverActions: { bodySizeLimit: '3mb' },
