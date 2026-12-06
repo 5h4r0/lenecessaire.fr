@@ -20,6 +20,7 @@
     "db:generate": "prisma generate",
     "site:create": "tsx --env-file=.env scripts/create-site.ts",
     "user:create": "tsx --env-file=.env scripts/create-user.ts",
+    "stripe:fake": "tsx --env-file=.env scripts/fake-stripe.ts",
     "import:wp": "tsx --env-file=.env scripts/import-wordpress.ts"
   },
   "dependencies": {
@@ -42,6 +43,7 @@
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
     "sharp": "^0.35.6",
+    "stripe": "^23.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

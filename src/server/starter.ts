@@ -1,6 +1,7 @@
 import type { Block } from '@/blocks/schema'
 import { UserError } from '@/core/errors'
 import type { DocumentKind } from '@/core/paths'
+import { slugify } from '@/core/slug'
 import {
   aboutBlocks,
   contactBlocks,
@@ -12,6 +13,7 @@ import {
   serviceBlocks,
   servicesBlocks,
 } from '@/starters/layouts'
+import { SAMPLE_PRODUCTS } from '@/starters/products'
 import { findTrade } from '@/starters/trades'
 import { db } from './db'
 import { createDocument, publishDocument } from './documents'
@@ -35,6 +37,9 @@ export async function applyStarter({ trade: tradeId, name, demo, authorId }: Inp
       )
     await db.document.deleteMany()
     await db.importedItem.deleteMany()
+    // Commandes d'essai : la boutique n'ouvre que sur une démonstration.
+    await db.order.deleteMany()
+    await db.product.deleteMany()
   }
 
   const ids: string[] = []
@@ -89,11 +94,27 @@ export async function applyStarter({ trade: tradeId, name, demo, authorId }: Inp
   const [primary, accent, background] = trade.colors
   const [headingFont, bodyFont] = layout.fonts
   const entry = (label: string, id: string) => ({ label, href: `doc:${id}` })
+  const withShop = demo && trade.id === 'boutique'
+  if (withShop)
+    await db.product.createMany({
+      data: SAMPLE_PRODUCTS.map(([name, category, priceCents, stock, description]) => ({
+        name,
+        slug: slugify(name),
+        category,
+        priceCents,
+        stock,
+        description,
+        online: true,
+      })),
+    })
   await saveSettings({
     name,
     tagline: trade.headline,
     demo,
     business: { schemaType: trade.schemaType },
+    shop: withShop
+      ? { enabled: true, shipping: true, shippingCents: 590, freeFromCents: 6000 }
+      : undefined,
     theme: { primary, accent, background, headingFont, bodyFont, radius: layout.radius },
     menus: {
       fr: {

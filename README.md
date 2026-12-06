@@ -37,8 +37,20 @@ Le site est sur http://localhost:3100, le back-office sur `/manage`.
 
 Les messages du formulaire et les codes de mot de passe oublié partent par SMTP,
 réglé par les lignes `SMTP_*` et `MAIL_FROM` de `.env` (redémarrer ensuite). Les
-messages vont à l'e-mail de l'entreprise (page « Mon activité »), sinon aux
+messages vont à l'e-mail de l'entreprise (page « Réglages du site », rubrique Coordonnées), sinon aux
 propriétaires du site.
+
+## Boutique
+
+Elle s'ouvre dans la page « Boutique » du back-office, sur un site de
+démonstration seulement. Le paiement demande `STRIPE_SECRET_KEY` (clé de **test**)
+et `STRIPE_WEBHOOK_SECRET`. La notification à déclarer chez Stripe vise
+`/api/stripe`, avec les événements `checkout.session.completed`,
+`checkout.session.expired` et `charge.refunded`.
+
+Sans compte Stripe, régler aussi `STRIPE_API_BASE="http://127.0.0.1:3102"`, avec
+`sk_test_local` comme clé et un texte au choix comme secret, puis lancer
+`pnpm stripe:fake` : une page locale remplace celle de Stripe.
 
 ## Contrôles
 

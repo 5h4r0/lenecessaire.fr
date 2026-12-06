@@ -4,6 +4,7 @@ import { LABELS } from '@/blocks/labels'
 import { resolveHref } from '@/blocks/links'
 import { imageUrl } from '@/core/media'
 import { documentPath } from '@/core/paths'
+import { isShopOpen } from '@/core/shop'
 
 export type Alternate = { locale: string; path: string }
 type Props = { ctx: RenderContext; alternates: Alternate[]; current: string; children: ReactNode }
@@ -35,6 +36,18 @@ export function SiteShell({ ctx, alternates, current, children }: Props) {
   const logo = settings.logo ? ctx.media[settings.logo] : undefined
   const home = documentPath({ type: 'PAGE', locale, slug: '', isHome: true })
   const { business } = settings
+  // La boutique n'existe qu'en français pour le moment.
+  const shop =
+    isShopOpen(settings) &&
+    locale === 'fr' &&
+    [
+      ['Boutique', '/boutique'],
+      ['Panier', '/panier'],
+    ].map(([label, href]) => (
+      <a key={href} href={href} aria-current={href === current ? 'page' : undefined}>
+        {label}
+      </a>
+    ))
   const languages =
     alternates.length > 1 ? (
       <span className="languages">
@@ -68,12 +81,14 @@ export function SiteShell({ ctx, alternates, current, children }: Props) {
           </a>
           <nav className="nav-wide" aria-label={labels.menu}>
             <Links items={menus.header} ctx={ctx} current={current} />
+            {shop}
             {languages}
           </nav>
           <details className="nav-small">
             <summary>{labels.menu}</summary>
             <nav aria-label={labels.menu}>
               <Links items={menus.header} ctx={ctx} current={current} />
+              {shop}
               {languages}
             </nav>
           </details>

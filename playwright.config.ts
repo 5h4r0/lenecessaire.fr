@@ -11,6 +11,9 @@ const env = {
   SMTP_USER: '',
   SMTP_PASSWORD: '',
   MAIL_FROM: 'contact@site.test',
+  STRIPE_SECRET_KEY: 'sk_test_local',
+  STRIPE_WEBHOOK_SECRET: 'whsec_test',
+  STRIPE_API_BASE: 'http://127.0.0.1:3112',
   HOSTNAME: '127.0.0.1',
   PORT: '3101',
 }

@@ -11,15 +11,25 @@ import {
   Inbox,
   LogOut,
   Newspaper,
+  Package,
   Palette,
+  ShoppingBag,
   Star,
+  Store,
   Users,
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { logoutAction } from '@/app/manage/actions'
 
-type Props = { siteName: string; owner: boolean; unread: number; demo: boolean }
+type Props = {
+  siteName: string
+  owner: boolean
+  unread: number
+  demo: boolean
+  shop: boolean
+  newOrders: number
+}
 
 const LINKS = [
   { href: '/manage', label: 'Accueil', icon: House },
@@ -30,13 +40,20 @@ const LINKS = [
   { href: '/manage/media', label: 'Médias', icon: Image },
   { href: '/manage/activity', label: 'Mon activité', icon: Clock },
   { href: '/manage/messages', label: 'Messages', icon: Inbox },
+  { href: '/manage/shop/orders', label: 'Commandes', icon: ShoppingBag, shop: true },
+  { href: '/manage/shop/products', label: 'Produits', icon: Package, shop: true },
+  { href: '/manage/shop/settings', label: 'Boutique', icon: Store, owner: true },
   { href: '/manage/site', label: 'Réglages du site', icon: Palette, owner: true },
   { href: '/manage/users', label: 'Comptes', icon: Users, owner: true },
   { href: '/manage/account', label: 'Mon compte', icon: CircleUser },
 ]
 
-export function Sidebar({ siteName, owner, unread, demo }: Props) {
+export function Sidebar({ siteName, owner, unread, demo, shop, newOrders }: Props) {
   const pathname = usePathname()
+  const counts: Record<string, number> = {
+    '/manage/messages': unread,
+    '/manage/shop/orders': newOrders,
+  }
   return (
     <aside className="sidebar">
       <p className="sidebar-name">
@@ -44,18 +61,20 @@ export function Sidebar({ siteName, owner, unread, demo }: Props) {
         {demo && <span className="badge">Démo</span>}
       </p>
       <nav aria-label="Gestion du site">
-        {LINKS.filter((link) => owner || !link.owner).map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={pathname === href ? 'page' : undefined}
-            prefetch={false}
-          >
-            <Icon size={18} aria-hidden="true" />
-            <span>{label}</span>
-            {href === '/manage/messages' && unread > 0 && <b className="badge">{unread}</b>}
-          </Link>
-        ))}
+        {LINKS.filter((link) => (owner || !link.owner) && (shop || !link.shop)).map(
+          ({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname === href ? 'page' : undefined}
+              prefetch={false}
+            >
+              <Icon size={18} aria-hidden="true" />
+              <span>{label}</span>
+              {(counts[href] ?? 0) > 0 && <b className="badge">{counts[href]}</b>}
+            </Link>
+          ),
+        )}
       </nav>
       <div className="sidebar-end">
         <a href="/" target="_blank" rel="noopener">

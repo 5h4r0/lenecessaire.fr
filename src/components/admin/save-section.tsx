@@ -1,7 +1,7 @@
 'use client'
 
 import { type ReactNode, useState } from 'react'
-import type { Result } from '@/app/manage/actions'
+import type { Result } from '@/lib/run'
 
 type Props = { title: string; help?: string; save: () => Promise<Result>; children: ReactNode }
 

@@ -10,7 +10,8 @@ import { PRODUCT_NAME } from '@/core/brand'
 import { UserError } from '@/core/errors'
 import { siteSettingsSchema } from '@/core/settings'
 import { clientIp, errorMessage } from '@/lib/request'
-import { clearSessionCookie, readToken, requireAction, setSessionCookie } from '@/lib/session'
+import { type Result, run } from '@/lib/run'
+import { clearSessionCookie, readToken, setSessionCookie } from '@/lib/session'
 import * as auth from '@/server/auth'
 import { db } from '@/server/db'
 import * as documents from '@/server/documents'
@@ -20,19 +21,6 @@ import { allowAttempt } from '@/server/rate-limit'
 import { patchSettings } from '@/server/settings'
 import { applyStarter } from '@/server/starter'
 import { createTotpSecret, totpUri } from '@/server/totp'
-
-export type Result<T = null> = { ok: true; data: T } | { ok: false; error: string }
-
-async function run<T>(
-  role: auth.CurrentUser['role'],
-  work: (user: auth.CurrentUser) => Promise<T>,
-): Promise<Result<T>> {
-  try {
-    return { ok: true, data: await work(await requireAction(role)) }
-  } catch (error) {
-    return { ok: false, error: errorMessage(error) }
-  }
-}
 
 const id = z.uuid()
 const locale = z.enum(['fr', 'en', 'es'])

@@ -105,6 +105,19 @@ export const siteSettingsSchema = z.object({
     )
     .max(60)
     .default([]),
+  shop: z
+    .object({
+      enabled: z.boolean().default(false),
+      pickup: z.boolean().default(true),
+      pickupNote: line,
+      shipping: z.boolean().default(false),
+      shippingCents: z.number().int().min(0).max(100_000).default(0),
+      /** Livraison offerte à partir de ce montant ; `null` : jamais. */
+      freeFromCents: z.number().int().min(1).max(10_000_000).nullable().default(null),
+      /** Page des conditions de vente. */
+      terms: z.uuid().nullable().default(null),
+    })
+    .prefault({}),
   menus: z
     .object({
       fr: menusSchema.prefault({}),

@@ -35,8 +35,8 @@ ligne.
 
 | Contrôle | Résultat |
 | --- | --- |
-| Tests unitaires et d'intégration | 112 réussis |
-| Parcours dans un vrai navigateur | 13 réussis, dont les trois gestes de réussite de la V1 |
+| Tests unitaires et d'intégration | 131 réussis |
+| Parcours dans un vrai navigateur | 19 réussis, dont les trois gestes de réussite de la V1 |
 | Import de la copie locale de LTF | 103 contenus et 36 médias ; relancé, aucun doublon |
 | Affichage principal, mobile ralenti | 0,8 s avec trois photos (objectif : 2,5 s), mesuré en local avec des photos de test très légères |
 | JavaScript d'une page publique | 143 Ko (objectif : 150 Ko), donc peu de marge |
@@ -55,7 +55,8 @@ Reste à faire dans ces sprints :
 - **Page introuvable** : en français seulement.
 
 À ne pas oublier au sprint 8 : le proxy doit fixer lui-même l'en-tête
-`x-real-ip`, sur lequel reposent les limites de tentatives.
+`x-real-ip`, sur lequel reposent les limites de tentatives. Next.js copie `.env`
+dans `.next/standalone` : construire l'image sans ce fichier.
 
 ### Points d'arrêt
 
@@ -68,8 +69,25 @@ Reste à faire dans ces sprints :
 
 ## Phase II : la boutique
 
-Elle démarre après le sprint 9. Le sprint 10 peut passer avant ou après, selon
-ce que demande le pilote.
+Prévue après le sprint 9, avancée le 07/12/2026 à la demande de Steph, en
+**version courte et en démonstration seulement**.
+
+Fait, à essayer par Steph :
+
+- produits avec photos, prix, stock et catégories ;
+- panier, achat sans compte, retrait ou livraison au forfait ;
+- paiement par Stripe, testé avec un **faux Stripe local**, pas encore avec le
+  vrai mode test ;
+- commandes dans le back-office, e-mails au client et au vendeur, remboursement
+  total fait dans Stripe et reporté dans Ahmes.
+
+Deux verrous volontaires, à lever seulement après l'audit du paiement : la
+boutique n'ouvre que sur un site de démonstration (`isShopOpen`), et une clé
+Stripe réelle est refusée (`payment.ts`).
+
+Reste à faire : variantes, espace client, factures, remboursement depuis Ahmes,
+boutique en plusieurs langues, bloc « produits » à poser dans une page, règles de
+conservation des données des clients, et l'essai avec le vrai mode test de Stripe.
 
 | Sprint | Taille | Ce qu'on construit | Terminé quand |
 | --- | --- | --- | --- |

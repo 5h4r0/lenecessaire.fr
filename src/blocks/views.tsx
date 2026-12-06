@@ -12,7 +12,7 @@ import type { Block, BlockOf, BlockType } from './schema'
 
 type ViewProps<T extends BlockType> = { block: BlockOf<T>; ctx: RenderContext }
 
-function Picture({
+export function Picture({
   id,
   ctx,
   sizes = '100vw',

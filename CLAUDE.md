@@ -21,8 +21,11 @@ CMS Next.js pour TPE et auto-entrepreneurs. Périmètre et décisions :
 - CSS simple à variables, pas de Tailwind : la charte d'un client change sans
   reconstruire l'application.
 - Jamais de HTML libre : le texte riche passe par `src/core/rich-text.ts`.
-- Toute action serveur passe par `run(rôle, …)` dans `src/app/manage/actions.ts`
-  et valide ses entrées avec Zod.
+- Toute action du back-office passe par `run(rôle, …)` (`src/lib/run.ts`) et valide
+  ses entrées avec Zod.
+- Boutique : une commande n'est payée que si **Stripe** le dit (`settle` dans
+  `src/server/orders.ts`), jamais sur le retour du navigateur. Prix en centimes.
+  Ne pas lever les verrous « démonstration » et « clé de test » sans audit.
 - Un lien interne vise un identifiant (`doc:`, `media:`), jamais une adresse.
 - Aucun avis, label ou fait inventé dans les métiers : `[À compléter : …]`.
 - Rien n'est mis en ligne sans l'accord de Steph. Pousser ne déploie rien.
@@ -31,6 +34,10 @@ CMS Next.js pour TPE et auto-entrepreneurs. Périmètre et décisions :
 
 - `isrFlushToDisk: false` est voulu : avec le cache sur disque, des pages
   périmées réapparaissaient après un redémarrage.
+- Une page qui lit la base ne doit pas être produite à la construction : la même
+  application sert plusieurs sites. Vérifier avec une fausse `DATABASE_URL`.
+- Ne rien modifier pendant l'affichage du panier : Next le réaffiche juste après
+  l'ouverture d'un paiement.
 - `DATA_DIR` doit être absolu : le serveur change de dossier au démarrage.
 - `test:e2e` teste la version construite : lancer `pnpm build` avant.
 - Versions de `postcss` et `vite` fixées dans `pnpm-workspace.yaml` : les plus

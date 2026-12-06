@@ -1,0 +1,82 @@
+import 'server-only'
+import { revalidatePath } from 'next/cache'
+import { cookies } from 'next/headers'
+import { notFound } from 'next/navigation'
+import { after } from 'next/server'
+import { cache } from 'react'
+import { type Cart, cartSchema, isShopOpen } from '@/core/shop'
+import { notifyPaid, refreshOrder, reservedItems } from '@/server/orders'
+import { sign, verifySignature } from '@/server/secrets'
+import { getSettings } from '@/server/settings'
+
+const CART = 'cart'
+const ORDER = 'order'
+
+// « lax » et non « strict » : au retour de la page de Stripe, un cookie strict
+// ne serait pas envoyé et le client ne retrouverait ni panier ni commande.
+const options = (days: number) => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax' as const,
+  path: '/',
+  maxAge: days * 24 * 60 * 60,
+})
+
+export async function readCart(): Promise<Cart> {
+  try {
+    const parsed = cartSchema.safeParse(JSON.parse((await cookies()).get(CART)?.value ?? '{}'))
+    return parsed.success ? parsed.data : {}
+  } catch {
+    return {}
+  }
+}
+
+export const writeCart = async (cart: Cart) =>
+  (await cookies()).set(CART, JSON.stringify(cartSchema.parse(cart)), options(7))
+
+/** Dernière commande de ce navigateur, signée pour ne pas pouvoir en lire une autre. */
+export async function readOrderId(): Promise<string | null> {
+  const [id, signature] = ((await cookies()).get(ORDER)?.value ?? '').split('.')
+  return id && signature && verifySignature(`order:${id}`, signature) ? id : null
+}
+
+export const writeOrderId = async (id: string) =>
+  (await cookies()).set(ORDER, `${id}.${sign(`order:${id}`)}`, options(7))
+
+export const openShop = cache(async () => {
+  const settings = await getSettings()
+  if (!isShopOpen(settings)) notFound()
+  return settings
+})
+
+type Outcome = { orderId: string; paid: boolean; released: boolean } | null
+
+/** Les e-mails partent après la réponse : une panne n'annule pas une commande. */
+export function notifyOutcome(outcome: Outcome) {
+  if (!outcome?.paid) return
+  after(() =>
+    notifyPaid(outcome.orderId).catch((error) => console.error('E-mail non envoyé :', error)),
+  )
+}
+
+/** Le stock apparaît sur les pages de la boutique, gardées en cache. */
+export const refreshShop = () => revalidatePath('/', 'layout')
+
+/**
+ * Le client modifie son panier après être revenu sans payer : son ancien paiement
+ * est fermé et son stock rendu. À n'appeler que dans une action, jamais pendant
+ * l'affichage : Next réaffiche le panier juste après l'ouverture d'un paiement.
+ */
+export async function closePendingOrder(): Promise<{ paid: boolean }> {
+  const id = await readOrderId()
+  const outcome = id ? await refreshOrder(id, true) : null
+  notifyOutcome(outcome)
+  if (outcome?.released) refreshShop()
+  return { paid: outcome?.paid ?? false }
+}
+
+/** Articles que ce navigateur a lui-même réservés : pour lui, ils sont disponibles. */
+export async function ownReservation(): Promise<Record<string, number>> {
+  const id = await readOrderId()
+  return id ? reservedItems(id) : {}
+}

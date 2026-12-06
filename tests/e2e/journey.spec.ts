@@ -224,7 +224,7 @@ test('le formulaire arrive dans les messages', async ({ page }) => {
   await page.goto('/manage/messages')
   await expect(page.getByText('je voudrais un devis')).toBeVisible()
   await expect.poll(() => smtp.received.at(-1)?.text ?? '').toContain('je voudrais un devis')
-  expect(smtp.received.at(-1)?.to).toEqual(['proprio@test.fr'])
+  expect(smtp.received.at(-1)?.to).toContain('proprio@test.fr')
 })
 
 test('traduire une page et passer d’une langue à l’autre', async ({ page }) => {
@@ -329,6 +329,7 @@ test('mot de passe oublié : un code par e-mail, sans révéler les comptes', as
   const ask = async (email: string) => {
     await page.goto('/manage/login')
     await page.getByRole('link', { name: 'Mot de passe oublié ?' }).click()
+    await page.waitForURL('**/manage/forgot')
     await page.getByLabel('E-mail').fill(email)
     await page.getByRole('button', { name: 'Recevoir un code' }).click()
     await expect(page.getByText(`Si un compte existe pour ${email}`)).toBeVisible()

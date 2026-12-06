@@ -125,7 +125,15 @@ export async function mediaUsage(id: string): Promise<{ id: string | null; title
       AND (position(${id} in d.draft::text) > 0 OR position(${id} in v.content::text) > 0)`
   const settings = await db.$queryRaw<{ used: boolean }[]>`
     SELECT position(${id} in data::text) > 0 AS used FROM site_settings`
-  return [...documents, ...(settings[0]?.used ? [{ id: null, title: 'Réglages du site' }] : [])]
+  const products = await db.product.findMany({
+    where: { photos: { has: id }, deletedAt: null },
+    select: { name: true },
+  })
+  return [
+    ...documents,
+    ...products.map((product) => ({ id: null, title: product.name })),
+    ...(settings[0]?.used ? [{ id: null, title: 'Réglages du site' }] : []),
+  ]
 }
 
 export async function trashMedia(id: string) {

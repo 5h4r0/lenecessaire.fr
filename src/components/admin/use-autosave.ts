@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Result } from '@/app/manage/actions'
+import type { Result } from '@/lib/run'
 
 export type SaveState =
   | { kind: 'saved' | 'pending' | 'saving' }

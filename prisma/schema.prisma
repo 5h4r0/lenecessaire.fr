@@ -26,6 +26,23 @@ enum MediaKind {
   PDF
 }
 
+enum Delivery {
+  PICKUP
+  SHIPPING
+}
+
+enum OrderStatus {
+  /// Stock réservé, paiement attendu.
+  PENDING
+  PAID
+  PREPARED
+  /// Expédiée ou retirée, selon la livraison choisie.
+  DONE
+  /// Jamais payée : le stock a été rendu.
+  CANCELLED
+  REFUNDED
+}
+
 enum TermKind {
   CATEGORY
   TAG
@@ -216,4 +233,67 @@ model ImportedItem {
 
   @@id([source, kind, sourceId])
   @@map("imported_items")
+}
+
+/// Produit de la boutique. Les prix sont en centimes, toutes taxes comprises.
+model Product {
+  id          String      @id @default(uuid()) @db.Uuid
+  slug        String      @unique
+  name        String
+  category    String      @default("")
+  description String      @default("")
+  priceCents  Int         @map("price_cents")
+  /// `null` : stock non suivi, le produit est toujours disponible.
+  stock       Int?
+  photos      String[]    @default([]) @db.Uuid
+  online      Boolean     @default(false)
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  deletedAt   DateTime?   @map("deleted_at")
+  orderItems  OrderItem[]
+
+  @@index([online, deletedAt])
+  @@map("products")
+}
+
+model Order {
+  id              String      @id @default(uuid()) @db.Uuid
+  number          Int         @unique @default(autoincrement())
+  status          OrderStatus @default(PENDING)
+  name            String
+  email           String
+  phone           String      @default("")
+  delivery        Delivery
+  address         String      @default("")
+  postalCode      String      @default("") @map("postal_code")
+  city            String      @default("")
+  shippingCents   Int         @map("shipping_cents")
+  totalCents      Int         @map("total_cents")
+  stripeSessionId String?     @unique @map("stripe_session_id")
+  paymentIntent   String?     @unique @map("payment_intent")
+  /// Payée alors que le stock avait déjà été rendu : à vérifier par le vendeur.
+  stockAlert      Boolean     @default(false) @map("stock_alert")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  /// Passé ce délai sans paiement, le stock réservé est rendu.
+  expiresAt       DateTime    @map("expires_at")
+  paidAt          DateTime?   @map("paid_at")
+  items           OrderItem[]
+
+  @@index([status, expiresAt])
+  @@map("orders")
+}
+
+/// Nom et prix sont copiés : modifier un produit ne change pas l'historique.
+model OrderItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  orderId    String   @map("order_id") @db.Uuid
+  productId  String?  @map("product_id") @db.Uuid
+  name       String
+  priceCents Int      @map("price_cents")
+  quantity   Int
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product    Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("order_items")
 }
