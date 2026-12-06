@@ -1,0 +1,15 @@
+allowBuilds:
+  "@biomejs/biome": true
+  "@parcel/watcher": true
+  "@prisma/client": true
+  "@prisma/engines": true
+  esbuild: true
+  prisma: true
+  sharp: true
+  unrs-resolver: true
+
+# postcss 8.5.30 à 8.5.34 ne sont plus installables depuis npm (constaté le
+# 06/12/2026, cause inconnue). On reste sur la version officielle « latest ».
+overrides:
+  postcss: 8.5.29
+  vite: 8.3.0

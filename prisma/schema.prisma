@@ -1,0 +1,206 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  EDITOR
+}
+
+enum DocumentType {
+  PAGE
+  POST
+  SERVICE
+  PROJECT
+}
+
+enum MediaKind {
+  IMAGE
+  AUDIO
+  VIDEO
+  PDF
+}
+
+enum TermKind {
+  CATEGORY
+  TAG
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  name         String
+  passwordHash String    @map("password_hash")
+  role         Role      @default(EDITOR)
+  totpSecret   String?   @map("totp_secret")
+  /// Dernier intervalle TOTP accepté : un code ne sert qu'une fois.
+  totpLastStep Int       @default(0) @map("totp_last_step")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  deletedAt    DateTime? @map("deleted_at")
+  sessions     Session[]
+  versions     Version[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  userId    String   @map("user_id") @db.Uuid
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// Compteurs de limitation (connexion, formulaire), partagés entre processus.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime @map("reset_at")
+
+  @@map("rate_limits")
+}
+
+/// Une page, une actualité, une prestation ou une réalisation.
+model Document {
+  id            String         @id @default(uuid()) @db.Uuid
+  type          DocumentType
+  locale        String         @default("fr")
+  /// Les traductions d'un même contenu partagent ce groupe.
+  translationId String         @default(uuid()) @map("translation_id") @db.Uuid
+  isHome        Boolean        @default(false) @map("is_home")
+  slug          String
+  title         String
+  /// Brouillon courant, validé par le schéma Zod `documentContentSchema`.
+  draft         Json
+  /// Incrémenté à chaque enregistrement : détecte deux éditions simultanées.
+  revision      Int            @default(1)
+  online        Boolean        @default(false)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  deletedAt     DateTime?      @map("deleted_at")
+  versions      Version[]
+  terms         DocumentTerm[]
+  redirects     Redirect[]
+
+  @@unique([locale, type, slug])
+  @@unique([translationId, locale])
+  @@index([type, online, deletedAt])
+  @@map("documents")
+}
+
+/// Instantané immuable créé à chaque publication. La version publique est la
+/// plus récente dont `publishedAt` est passé, ce qui programme sans tâche cron.
+model Version {
+  id          String   @id @default(uuid()) @db.Uuid
+  documentId  String   @map("document_id") @db.Uuid
+  number      Int
+  title       String
+  content     Json
+  publishedAt DateTime @map("published_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  authorId    String?  @map("author_id") @db.Uuid
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  author      User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@unique([documentId, number])
+  @@index([documentId, publishedAt])
+  @@map("versions")
+}
+
+model Redirect {
+  fromPath   String   @id @map("from_path")
+  documentId String   @map("document_id") @db.Uuid
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@map("redirects")
+}
+
+model Term {
+  id        String         @id @default(uuid()) @db.Uuid
+  kind      TermKind
+  name      String
+  slug      String
+  documents DocumentTerm[]
+
+  @@unique([kind, slug])
+  @@map("terms")
+}
+
+model DocumentTerm {
+  documentId String   @map("document_id") @db.Uuid
+  termId     String   @map("term_id") @db.Uuid
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  term       Term     @relation(fields: [termId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, termId])
+  @@index([termId])
+  @@map("document_terms")
+}
+
+model Media {
+  id        String    @id @default(uuid()) @db.Uuid
+  kind      MediaKind
+  name      String
+  alt       String    @default("")
+  mime      String
+  ext       String
+  size      Int
+  width     Int?
+  height    Int?
+  createdAt DateTime  @default(now()) @map("created_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@index([kind, createdAt])
+  @@map("media")
+}
+
+/// Une seule ligne : identité, charte, menus, horaires, équipe, avis.
+model SiteSettings {
+  id        Int      @id @default(1)
+  data      Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_settings")
+}
+
+model ContactMessage {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String
+  email     String
+  phone     String    @default("")
+  message   String
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@map("contact_messages")
+}
+
+/// Défis anti-spam déjà utilisés, pour refuser leur rejeu.
+model UsedChallenge {
+  id        String   @id
+  expiresAt DateTime @map("expires_at")
+
+  @@map("used_challenges")
+}
+
+/// Lien entre un élément WordPress et sa copie : relancer un import met à jour
+/// au lieu de créer un doublon.
+model ImportedItem {
+  source   String
+  sourceId String @map("source_id")
+  kind     String
+  targetId String @map("target_id") @db.Uuid
+
+  @@id([source, kind, sourceId])
+  @@map("imported_items")
+}

@@ -1,0 +1,106 @@
+import type { ReactNode } from 'react'
+import type { RenderContext } from '@/blocks/context'
+import { LABELS } from '@/blocks/labels'
+import { resolveHref } from '@/blocks/links'
+import { imageUrl } from '@/core/media'
+import { documentPath } from '@/core/paths'
+
+export type Alternate = { locale: string; path: string }
+type Props = { ctx: RenderContext; alternates: Alternate[]; current: string; children: ReactNode }
+
+function Links({
+  items,
+  ctx,
+  current,
+}: {
+  items: { label: string; href: string }[]
+  ctx: RenderContext
+  current: string
+}) {
+  return items.map((item) => {
+    const href = resolveHref(item.href, ctx)
+    if (!href) return null
+    return (
+      <a key={item.label + href} href={href} aria-current={href === current ? 'page' : undefined}>
+        {item.label}
+      </a>
+    )
+  })
+}
+
+export function SiteShell({ ctx, alternates, current, children }: Props) {
+  const { settings, locale } = ctx
+  const labels = LABELS[locale]
+  const menus = settings.menus[locale]
+  const logo = settings.logo ? ctx.media[settings.logo] : undefined
+  const home = documentPath({ type: 'PAGE', locale, slug: '', isHome: true })
+  const { business } = settings
+  const languages =
+    alternates.length > 1 ? (
+      <span className="languages">
+        {alternates.map((item) => (
+          <a
+            key={item.locale}
+            href={item.path}
+            hrefLang={item.locale}
+            aria-current={item.locale === locale ? 'true' : undefined}
+          >
+            {item.locale.toUpperCase()}
+          </a>
+        ))}
+      </span>
+    ) : null
+
+  return (
+    <>
+      <a className="skip" href="#content">
+        {labels.skip}
+      </a>
+      {settings.demo && <p className="demo-banner">{labels.demo}</p>}
+      <header className="site-header">
+        <div className="wrap">
+          <a className="brand" href={home}>
+            {logo ? (
+              <img src={imageUrl(logo.id, 320)} alt={settings.name} height={48} />
+            ) : (
+              settings.name
+            )}
+          </a>
+          <nav className="nav-wide" aria-label={labels.menu}>
+            <Links items={menus.header} ctx={ctx} current={current} />
+            {languages}
+          </nav>
+          <details className="nav-small">
+            <summary>{labels.menu}</summary>
+            <nav aria-label={labels.menu}>
+              <Links items={menus.header} ctx={ctx} current={current} />
+              {languages}
+            </nav>
+          </details>
+        </div>
+      </header>
+      <main id="content">{children}</main>
+      <footer className="site-footer">
+        <div className="wrap">
+          <div>
+            <strong>{settings.name}</strong>
+            {settings.tagline && <p>{settings.tagline}</p>}
+          </div>
+          <div>
+            {business.city && (
+              <p>
+                {business.address} {business.postalCode} {business.city}
+              </p>
+            )}
+            {business.phone && (
+              <a href={`tel:${business.phone.replace(/[^+\d]/g, '')}`}>{business.phone}</a>
+            )}
+          </div>
+          <nav>
+            <Links items={menus.footer} ctx={ctx} current={current} />
+          </nav>
+        </div>
+      </footer>
+    </>
+  )
+}
