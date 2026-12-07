@@ -10,7 +10,7 @@ export default defineConfig({
   },
   test: {
     env: {
-      DATABASE_URL: 'postgresql://ahmes:ahmes_local@localhost:5433/ahmes_test',
+      DATABASE_URL: 'postgresql://lenecessaire:lenecessaire_local@localhost:5433/lenecessaire_test',
       DATA_DIR: './data/test',
       APP_SECRET: 'secret-de-test-uniquement-0123456789',
     },

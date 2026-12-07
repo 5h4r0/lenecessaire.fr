@@ -1,4 +1,4 @@
-# Ahmes
+# Le Nécessaire
 
 CMS pour les sites vitrines de TPE et d'auto-entrepreneurs : blocs structurés,
 aucune extension tierce, un démarrage par métier.
@@ -61,11 +61,11 @@ pnpm test
 pnpm build && pnpm test:e2e
 ```
 
-Les tests utilisent la base `ahmes_test`, qu'ils **vident** à chaque passage. À
+Les tests utilisent la base `lenecessaire_test`, qu'ils **vident** à chaque passage. À
 créer une fois :
 
 ```bash
-docker compose exec db createdb -U ahmes ahmes_test
-DATABASE_URL=postgresql://ahmes:ahmes_local@localhost:5433/ahmes_test pnpm db:migrate
+docker compose exec db createdb -U lenecessaire lenecessaire_test
+DATABASE_URL=postgresql://lenecessaire:lenecessaire_local@localhost:5433/lenecessaire_test pnpm db:migrate
 pnpm exec playwright install chromium
 ```

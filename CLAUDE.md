@@ -1,4 +1,4 @@
-# Ahmes — contexte projet
+# Le Nécessaire — contexte projet
 
 CMS Next.js pour TPE et auto-entrepreneurs. Périmètre et décisions :
 [docs/V1.md](docs/V1.md). Avancement : [docs/PLAN.md](docs/PLAN.md). Commandes :
@@ -42,4 +42,4 @@ CMS Next.js pour TPE et auto-entrepreneurs. Périmètre et décisions :
 - `test:e2e` teste la version construite : lancer `pnpm build` avant.
 - Versions de `postcss` et `vite` fixées dans `pnpm-workspace.yaml` : les plus
   récentes ne s'installaient pas le 06/12/2026.
-- WSL à 4 Go : une seule tâche lourde à la fois.
+- WSL à 8 Go : une seule tâche lourde à la fois.

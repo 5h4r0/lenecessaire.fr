@@ -30,7 +30,7 @@ export const eventBody = (type: string, object: unknown) =>
   JSON.stringify({ id: `evt_${randomUUID()}`, object: 'event', type, data: { object } })
 
 /**
- * Imite la petite partie de Stripe dont Ahmes se sert, pour les tests et la
+ * Imite la petite partie de Stripe dont Le Nécessaire se sert, pour les tests et la
  * démonstration sans compte. L'application, elle, ne contient aucun paiement
  * simulé : elle parle à ce serveur comme au vrai.
  */

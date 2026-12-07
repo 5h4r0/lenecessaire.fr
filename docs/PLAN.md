@@ -1,4 +1,4 @@
-# Ahmes — plan de développement
+# Le Nécessaire — plan de développement
 
 > Document du 06/12/2026. Le périmètre et les décisions sont dans [V1.md](V1.md).
 
@@ -79,13 +79,13 @@ Fait, à essayer par Steph :
 - paiement par Stripe, testé avec un **faux Stripe local**, pas encore avec le
   vrai mode test ;
 - commandes dans le back-office, e-mails au client et au vendeur, remboursement
-  total fait dans Stripe et reporté dans Ahmes.
+  total fait dans Stripe et reporté dans Le Nécessaire.
 
 Deux verrous volontaires, à lever seulement après l'audit du paiement : la
 boutique n'ouvre que sur un site de démonstration (`isShopOpen`), et une clé
 Stripe réelle est refusée (`payment.ts`).
 
-Reste à faire : variantes, espace client, factures, remboursement depuis Ahmes,
+Reste à faire : variantes, espace client, factures, remboursement depuis Le Nécessaire,
 boutique en plusieurs langues, bloc « produits » à poser dans une page, règles de
 conservation des données des clients, et l'essai avec le vrai mode test de Stripe.
 

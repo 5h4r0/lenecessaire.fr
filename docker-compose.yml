@@ -1,17 +1,17 @@
 # Base de développement uniquement. Le port n'est ouvert que sur ce poste.
-name: ahmes
+name: lenecessaire
 services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: ahmes
-      POSTGRES_PASSWORD: ahmes_local
-      POSTGRES_DB: ahmes
+      POSTGRES_USER: lenecessaire
+      POSTGRES_PASSWORD: lenecessaire_local
+      POSTGRES_DB: lenecessaire
     ports: ["127.0.0.1:5433:5432"]
     volumes: ["db:/var/lib/postgresql/data"]
     mem_limit: 256m
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ahmes"]
+      test: ["CMD-SHELL", "pg_isready -U lenecessaire"]
       interval: 3s
       retries: 15
 volumes:
