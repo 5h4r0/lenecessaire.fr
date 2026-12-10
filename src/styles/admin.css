@@ -1,15 +1,17 @@
-/* Back-office : verts sapin, mousse et sauge. Les styles ne touchent pas
-   l'aperçu du site (.site), sauf les outils posés dessus (.admin-ui). */
+/* Back-office : charte du Nécessaire (cinq couleurs de --ink à --lime), plus des
+   teintes claires assorties. Les styles ne touchent pas l'aperçu du site (.site),
+   sauf les outils posés dessus (.admin-ui).
+   Pas de petit texte blanc sur --moss ni sur --lime : il serait peu lisible. */
 .admin {
-  --pine: #123a2a;
-  --forest: #1d5a40;
-  --moss: #4f7d3a;
-  --sage: #dfe9dc;
-  --mist: #f3f7f1;
-  --lime: #c3dc7a;
-  --ink: #14231b;
-  --soft-ink: #4b5d52;
-  --rule: #c6d4c5;
+  --pine: #0d2818;
+  --forest: #04471c;
+  --moss: #058c42;
+  --sage: #dcefe3;
+  --mist: #f3f9f5;
+  --lime: #16db65;
+  --ink: #020202;
+  --soft-ink: #465a4d;
+  --rule: #c3d6ca;
   --red: #a3271c;
   margin: 0;
   background: var(--mist);
@@ -135,7 +137,7 @@
   width: 100%;
   min-height: 2.6rem;
   padding: 0.5rem 0.7rem;
-  border: 1px solid #93a795;
+  border: 1px solid #7b9585;
   border-radius: 7px;
   background: #fff;
   color: var(--ink);
@@ -278,7 +280,7 @@
   border: 0;
   border-radius: 7px;
   background: none;
-  color: #e4efe3;
+  color: #e1f2e7;
   text-decoration: none;
   font: inherit;
 }
@@ -387,7 +389,7 @@
 }
 .admin .message-new {
   border-color: var(--moss);
-  background: #fafdf6;
+  background: #f6fcf8;
 }
 .admin .message-text {
   white-space: pre-line;
@@ -489,10 +491,10 @@
   border: 0;
   border-radius: 12px;
   color: var(--ink);
-  box-shadow: 0 20px 60px rgb(10 35 22 / 0.35);
+  box-shadow: 0 20px 60px rgb(13 40 24 / 0.35);
 }
 .admin .dialog::backdrop {
-  background: rgb(10 35 22 / 0.4);
+  background: rgb(13 40 24 / 0.4);
 }
 .admin .dialog-side {
   width: min(100%, 50vw);
@@ -584,7 +586,7 @@
 }
 .admin .canvas-page {
   min-height: 12rem;
-  box-shadow: 0 2px 14px rgb(18 58 42 / 0.14);
+  box-shadow: 0 2px 14px rgb(13 40 24 / 0.14);
 }
 .admin .canvas-mobile {
   width: min(100%, 24.5rem);
@@ -694,7 +696,7 @@
 }
 
 .admin .rich-editor {
-  border: 1px solid #93a795;
+  border: 1px solid #7b9585;
   border-radius: 7px;
   background: #fff;
   font-weight: 400;
