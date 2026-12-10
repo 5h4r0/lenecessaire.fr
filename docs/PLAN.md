@@ -47,14 +47,17 @@ Reste à faire dans ces sprints :
 - **CI** (sprint 0) : les tests se lancent à la main.
 - **Vérification humaine** : édition sur un vrai téléphone, photos réelles,
   lecteurs audio et vidéo, glisser-déposer à la souris (testé au clavier).
-- **E-mails** : formulaire et mot de passe oublié testés avec un faux serveur
-  seulement. Reste un envoi réel depuis `contact@kadath.fr`, adresse provisoire
-  tant que le domaine n'est pas choisi.
+- **E-mails** : un envoi réel depuis `contact@onirophonia.com` (IONOS) est
+  arrivé le 10/12/2026, accents compris. Adresse provisoire tant que
+  `lenecessaire.fr` n'a pas de boîte e-mail. Reste à essayer le formulaire et le
+  mot de passe oublié depuis la démo.
 - **Import** : en ligne de commande seulement ; menus et contenus d'extensions
   non repris.
 - **Page introuvable** : en français seulement.
 
-À ne pas oublier au sprint 8 : le proxy doit fixer lui-même l'en-tête
+À ne pas oublier au sprint 8 : faire pointer `lenecessaire.fr` (DNS chez GoDaddy)
+vers le VPS une fois le proxy commun en place, sinon le domaine tombe sur
+z0mbiez0ne. Aussi : le proxy doit fixer lui-même l'en-tête
 `x-real-ip`, sur lequel reposent les limites de tentatives. Next.js copie `.env`
 dans `.next/standalone` : construire l'image sans ce fichier.
 
