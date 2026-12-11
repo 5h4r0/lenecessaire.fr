@@ -6,10 +6,12 @@ export const dynamic = 'force-dynamic'
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const { demo } = await getSettings()
-  // En démonstration, les pages portent « noindex » : il faut que Google puisse
-  // les lire pour voir cette consigne, donc on ne bloque pas leur visite.
+  // Une démonstration ferme tout : le proxy refuse aussi les robots connus et
+  // ajoute « noindex » à chaque réponse. Les pages gardent leur « noindex » au
+  // cas où un robot passerait outre.
+  if (demo) return { rules: { userAgent: '*', disallow: '/' } }
   return {
     rules: { userAgent: '*', disallow: ['/manage', '/api/'] },
-    ...(demo ? {} : { sitemap: `${siteUrl()}/sitemap.xml` }),
+    sitemap: `${siteUrl()}/sitemap.xml`,
   }
 }

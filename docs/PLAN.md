@@ -56,11 +56,16 @@ Reste à faire dans ces sprints :
   non repris.
 - **Page introuvable** : en français seulement.
 
-À ne pas oublier au sprint 8 : faire pointer `lenecessaire.fr` (DNS chez GoDaddy)
-vers le VPS une fois le proxy commun en place, sinon le domaine tombe sur
-z0mbiez0ne. Proxy proposé : Caddy, pour ses certificats renouvelés seuls. Aussi : le proxy doit fixer lui-même l'en-tête
-`x-real-ip`, sur lequel reposent les limites de tentatives. Next.js copie `.env`
-dans `.next/standalone` : construire l'image sans ce fichier.
+**Sprint 8 commencé le 11/12/2026** (voir `deploy/README.md`) : Caddy tient les
+ports 80 et 443 du VPS devant z0mbiez0ne, avec ses certificats renouvelés seuls.
+Les deux démonstrations tournent sur le VPS, fermées aux robots, et
+`lenecessaire.fr` redirige vers la maçonnerie. L'en-tête `x-real-ip` est fixé
+par le proxy. L'image se construit sur le poste, sans `.env`.
+
+Reste pour le sprint 8 : la CI qui construit l'image, les sauvegardes externes,
+les alertes, la remise à neuf des démos chaque nuit, une connexion de démo à
+droits limités, les clés Stripe de test pour payer en ligne, la migration de la
+base outillée dans l'image, et kadath.fr.
 
 ### Sprint 7 bis : décisions du 11/12/2026
 

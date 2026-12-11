@@ -1,0 +1,61 @@
+# Démonstrations de Le Nécessaire sur le VPS. Copié dans ~/lenecessaire.
+# Une instance par site, une base par site dans un même PostgreSQL.
+# Secrets : .env (mot de passe de la base), macon.env et boutique.env, sur le
+# VPS seulement. Voir deploy/README.md.
+name: lenecessaire
+
+x-site: &site
+  image: lenecessaire:${TAG:-latest}
+  restart: unless-stopped
+  environment:
+    NODE_OPTIONS: --max-old-space-size=192
+  depends_on:
+    db:
+      condition: service_healthy
+  networks:
+    - internal
+    - proxy
+  # La mémoire du VPS est partagée avec z0mbiez0ne : chaque site a son plafond.
+  mem_limit: 320m
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command: postgres -c shared_buffers=64MB -c max_connections=40
+    environment:
+      POSTGRES_USER: lenecessaire
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: lenecessaire
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lenecessaire"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  macon:
+    <<: *site
+    env_file: macon.env
+    volumes:
+      - macon-data:/data
+
+  boutique:
+    <<: *site
+    env_file: boutique.env
+    volumes:
+      - boutique-data:/data
+
+volumes:
+  pgdata:
+  macon-data:
+  boutique-data:
+
+networks:
+  internal:
+  proxy:
+    external: true

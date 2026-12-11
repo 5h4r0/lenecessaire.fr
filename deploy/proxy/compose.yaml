@@ -1,0 +1,28 @@
+# Proxy commun du VPS : seul à tenir les ports 80 et 443, il sert sharo.fr
+# (z0mbiez0ne) et les sites de Le Nécessaire. Copié dans ~/proxy sur le VPS.
+name: proxy
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - data:/data
+      - config:/config
+    networks:
+      - proxy
+    mem_limit: 128m
+
+volumes:
+  data:
+  config:
+
+networks:
+  # Créé une fois à la main (`docker network create proxy`) : chaque pile s'y
+  # rattache sans dépendre de l'ordre de démarrage.
+  proxy:
+    external: true

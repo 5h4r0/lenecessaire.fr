@@ -1,0 +1,7 @@
+# Liste blanche : seule la sortie du build entre dans l'image.
+*
+!.next/standalone
+!.next/static
+# Next.js copie .env et les médias locaux dans standalone : jamais dans l'image.
+.next/standalone/.env*
+.next/standalone/data
