@@ -24,6 +24,7 @@
 | **5. Contenus** | M | Actualités, prestations, réalisations, équipe, avis, horaires, catégories, formulaire, bouton d'achat, rôles, double authentification | Un rédacteur ajoute une réalisation, mais ne peut pas changer les réglages. |
 | **6. Métiers et langues** | M | Pages traduites, démarrages pour les métiers courants, mode démonstration, textes d'exemple signalés | Un site de maçon naît complet. Un texte d'exemple ne peut pas être publié hors démonstration. |
 | **7. Import WordPress** | M | Pages, articles, médias, catégories, étiquettes, rapport | Une copie locale de LTF est importée. Le relancer ne crée pas de doublon, et tout ce qui manque est listé. |
+| **7 bis. Démonstrations** | M | Faux contenus et photos pour les deux faux clients (maçonnerie, boutique), commande de remplissage, remise à zéro, deux tailles d'image | `pnpm demo:seed macon` remplit toutes les pages, refuse un site hors démonstration, et le relancer remet la démo à neuf. Un site client naît toujours sans faux contenu. |
 | **8. Mise en ligne** | L | Image Docker construite par la CI, proxy commun avec z0mbiez0ne, sauvegardes externes, alertes, contenu de kadath.fr | Kadath.fr tourne sur le VPS, z0mbiez0ne n'a pas souffert et une sauvegarde a été restaurée ailleurs. |
 | **9. Pilote** | S | Corrections issues d'un vrai usage | L'entreprise de maçonnerie pilote change ses horaires, ajoute une réalisation et restaure une version, sans aide. |
 | **10. Confort** | M | Demandes en français, traduction par IA, statistiques sans cookie | Chaque proposition de l'IA passe par un aperçu, et le plafond de coût est respecté. |
@@ -57,9 +58,35 @@ Reste à faire dans ces sprints :
 
 À ne pas oublier au sprint 8 : faire pointer `lenecessaire.fr` (DNS chez GoDaddy)
 vers le VPS une fois le proxy commun en place, sinon le domaine tombe sur
-z0mbiez0ne. Aussi : le proxy doit fixer lui-même l'en-tête
+z0mbiez0ne. Proxy proposé : Caddy, pour ses certificats renouvelés seuls. Aussi : le proxy doit fixer lui-même l'en-tête
 `x-real-ip`, sur lequel reposent les limites de tentatives. Next.js copie `.env`
 dans `.next/standalone` : construire l'image sans ce fichier.
+
+### Sprint 7 bis : décisions du 11/12/2026
+
+- **Deux façons de remplir la même application.** Version client : le métier
+  pose la structure et des `[À compléter : …]`, sans aucun fait inventé (l'état
+  actuel). Version démo : la même chose, puis un fichier de faux contenus par
+  client (`demo/macon.ts`, `demo/boutique.ts`), appliqué par `pnpm demo:seed`.
+  Une seule image Docker pour les deux.
+- **Verrou** : `demo:seed` refuse un site qui n'est pas en démonstration, comme
+  le remplacement de métier.
+- **Photos libres de droits** (Unsplash, Pexels), source et licence de chacune
+  listées dans le dépôt. Elles passent par le vrai circuit des médias.
+- **Avis d'exemple** affichés avec la mention « Exemple » sur chacun : une
+  capture d'écran ne doit jamais faire passer un faux avis pour vrai.
+- **Deux tailles d'image** au lieu de cinq (aujourd'hui 320 à 2200 px, plus un
+  original plafonné à 2560 px) : une petite et une grande, en WebP. Point de
+  départ proposé : 640 et 1600 px, la grande servant d'original. À valider en
+  mesurant l'affichage sur mobile, qui ne doit pas dépasser 2,5 s.
+- **Démos en ligne** sur des sous-domaines (`demo-macon.lenecessaire.fr`…) :
+  un seul enregistrement `*.lenecessaire.fr` chez GoDaddy, puis une ligne de
+  proxy par démo. Remise à zéro chaque nuit et connexion de démo à droits
+  limités. À faire au sprint 8, une fois le proxy en place.
+- **Pas d'images sur l'hébergement IONOS** : le disque du VPS suffit (39 Go
+  libres), cet hébergement a été compromis quatre fois, et le CMS y perdrait
+  ses garanties (tailles à la demande, fichier utilisé non supprimable). La
+  limite du VPS est la mémoire, environ 200 Mo par site.
 
 ### Points d'arrêt
 
