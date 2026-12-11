@@ -47,10 +47,10 @@ Reste à faire dans ces sprints :
 - **CI** (sprint 0) : les tests se lancent à la main.
 - **Vérification humaine** : édition sur un vrai téléphone, photos réelles,
   lecteurs audio et vidéo, glisser-déposer à la souris (testé au clavier).
-- **E-mails** : un envoi réel depuis `contact@onirophonia.com` (IONOS) est
-  arrivé le 10/12/2026, accents compris. Adresse provisoire tant que
-  `lenecessaire.fr` n'a pas de boîte e-mail. Reste à essayer le formulaire et le
-  mot de passe oublié depuis la démo.
+- **E-mails** : envoi réel depuis `contact@onirophonia.com` (IONOS), adresse
+  provisoire tant que `lenecessaire.fr` n'a pas de boîte e-mail. Formulaire de
+  contact vérifié de bout en bout le 11/12/2026 : message dans le back-office,
+  e-mail reçu, « Répondre » vise le visiteur. Reste le mot de passe oublié.
 - **Import** : en ligne de commande seulement ; menus et contenus d'extensions
   non repris.
 - **Page introuvable** : en français seulement.
