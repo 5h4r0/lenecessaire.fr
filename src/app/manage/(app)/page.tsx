@@ -45,10 +45,14 @@ export default async function Dashboard() {
           <strong>Ajouter une réalisation</strong>
           <span>Photos et quelques mots</span>
         </Link>
-        <Link href="/manage/messages" className="quick-card">
-          <strong>{unread === 0 ? 'Aucun nouveau message' : `${unread} message(s) à lire`}</strong>
-          <span>Envoyés depuis ton site</span>
-        </Link>
+        {!user.visitor && (
+          <Link href="/manage/messages" className="quick-card">
+            <strong>
+              {unread === 0 ? 'Aucun nouveau message' : `${unread} message(s) à lire`}
+            </strong>
+            <span>Envoyés depuis ton site</span>
+          </Link>
+        )}
       </div>
       {(toComplete.length > 0 || missing.length > 0 || noHours) && (
         <section className="panel">

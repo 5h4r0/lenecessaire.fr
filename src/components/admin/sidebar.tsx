@@ -25,6 +25,8 @@ import { logoutAction } from '@/app/manage/actions'
 type Props = {
   siteName: string
   owner: boolean
+  /** Compte public des démonstrations : ni messages ni commandes. */
+  visitor: boolean
   unread: number
   demo: boolean
   shop: boolean
@@ -39,8 +41,8 @@ const LINKS = [
   { href: '/manage/content/actualites', label: 'Actualités', icon: Newspaper },
   { href: '/manage/media', label: 'Médias', icon: Image },
   { href: '/manage/activity', label: 'Mon activité', icon: Clock },
-  { href: '/manage/messages', label: 'Messages', icon: Inbox },
-  { href: '/manage/shop/orders', label: 'Commandes', icon: ShoppingBag, shop: true },
+  { href: '/manage/messages', label: 'Messages', icon: Inbox, staff: true },
+  { href: '/manage/shop/orders', label: 'Commandes', icon: ShoppingBag, shop: true, staff: true },
   { href: '/manage/shop/products', label: 'Produits', icon: Package, shop: true },
   { href: '/manage/shop/settings', label: 'Boutique', icon: Store, owner: true },
   { href: '/manage/site', label: 'Réglages du site', icon: Palette, owner: true },
@@ -48,7 +50,7 @@ const LINKS = [
   { href: '/manage/account', label: 'Mon compte', icon: CircleUser },
 ]
 
-export function Sidebar({ siteName, owner, unread, demo, shop, newOrders }: Props) {
+export function Sidebar({ siteName, owner, visitor, unread, demo, shop, newOrders }: Props) {
   const pathname = usePathname()
   const counts: Record<string, number> = {
     '/manage/messages': unread,
@@ -61,20 +63,20 @@ export function Sidebar({ siteName, owner, unread, demo, shop, newOrders }: Prop
         {demo && <span className="badge">Démo</span>}
       </p>
       <nav aria-label="Gestion du site">
-        {LINKS.filter((link) => (owner || !link.owner) && (shop || !link.shop)).map(
-          ({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={pathname === href ? 'page' : undefined}
-              prefetch={false}
-            >
-              <Icon size={18} aria-hidden="true" />
-              <span>{label}</span>
-              {(counts[href] ?? 0) > 0 && <b className="badge">{counts[href]}</b>}
-            </Link>
-          ),
-        )}
+        {LINKS.filter(
+          (link) => (owner || !link.owner) && (shop || !link.shop) && !(visitor && link.staff),
+        ).map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={pathname === href ? 'page' : undefined}
+            prefetch={false}
+          >
+            <Icon size={18} aria-hidden="true" />
+            <span>{label}</span>
+            {(counts[href] ?? 0) > 0 && <b className="badge">{counts[href]}</b>}
+          </Link>
+        ))}
       </nav>
       <div className="sidebar-end">
         <a href="/" target="_blank" rel="noopener">

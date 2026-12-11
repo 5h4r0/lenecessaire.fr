@@ -4,8 +4,15 @@ import { MAX_UPLOAD, storeMedia } from '@/server/media'
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return Response.json({ error: 'Requête refusée.' }, { status: 403 })
-  if (!(await currentUser()))
+  const user = await currentUser()
+  if (!user)
     return Response.json({ error: 'Ta session a expiré. Reconnecte-toi.' }, { status: 401 })
+  // Le site de démonstration est public : un visiteur n'y dépose pas ses fichiers.
+  if (user.visitor)
+    return Response.json(
+      { error: 'Le compte de démonstration n’envoie pas de fichiers : choisis une image déjà là.' },
+      { status: 403 },
+    )
   // Refusé avant lecture : le corps serait sinon entièrement chargé en mémoire.
   const length = Number(request.headers.get('content-length') ?? Number.POSITIVE_INFINITY)
   if (length > MAX_UPLOAD + 10_000)

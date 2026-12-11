@@ -286,7 +286,7 @@ export async function applyStarterAction(input: unknown) {
 // --- Messages --------------------------------------------------------------
 
 export async function readMessageAction(input: unknown) {
-  return run('EDITOR', async () => {
+  return run('STAFF', async () => {
     await db.contactMessage.update({ where: { id: id.parse(input) }, data: { readAt: new Date() } })
     revalidatePath('/manage', 'layout')
     return null
@@ -294,7 +294,7 @@ export async function readMessageAction(input: unknown) {
 }
 
 export async function trashMessageAction(input: unknown) {
-  return run('EDITOR', async () => {
+  return run('STAFF', async () => {
     await db.contactMessage.update({
       where: { id: id.parse(input) },
       data: { deletedAt: new Date() },
@@ -332,7 +332,7 @@ export async function removeUserAction(input: unknown) {
 }
 
 export async function changePasswordAction(input: unknown) {
-  return run('EDITOR', async (user) => {
+  return run('STAFF', async (user) => {
     const data = z.object({ current: z.string().max(200), next: z.string() }).parse(input)
     await auth.changePassword(user.id, data.current, data.next)
     return null
@@ -340,7 +340,7 @@ export async function changePasswordAction(input: unknown) {
 }
 
 export async function startTotpAction() {
-  return run('EDITOR', async (user) => {
+  return run('STAFF', async (user) => {
     const { toString: renderQr } = await import('qrcode')
     const secret = createTotpSecret()
     const svg = await renderQr(totpUri(secret, user.email, PRODUCT_NAME), {
@@ -352,7 +352,7 @@ export async function startTotpAction() {
 }
 
 export async function enableTotpAction(input: unknown) {
-  return run('EDITOR', async (user) => {
+  return run('STAFF', async (user) => {
     const data = z
       .object({ secret: z.string().regex(/^[A-Z2-7]{32}$/), code: z.string().max(20) })
       .parse(input)
@@ -363,7 +363,7 @@ export async function enableTotpAction(input: unknown) {
 }
 
 export async function disableTotpAction(input: unknown) {
-  return run('EDITOR', async (user) => {
+  return run('STAFF', async (user) => {
     await auth.disableTotp(user.id, z.string().max(20).parse(input))
     revalidatePath('/manage/account')
     return null

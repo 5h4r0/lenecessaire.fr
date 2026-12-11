@@ -2,6 +2,7 @@ import { readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { createBlock } from '@/blocks/registry'
 import type { Block } from '@/blocks/schema'
+import { DEMO_ACCOUNT } from '@/core/demo-account'
 import { UserError } from '@/core/errors'
 import { richTextFrom } from '@/core/rich-text'
 import { slugify } from '@/core/slug'
@@ -11,6 +12,7 @@ import { findTrade } from '@/starters/trades'
 import { db } from './db'
 import { createDocument, publishDocument } from './documents'
 import { storeMedia } from './media'
+import { hashPassword } from './secrets'
 import { getSettings, patchSettings } from './settings'
 import { applyStarter, type StarterPages } from './starter'
 
@@ -34,6 +36,7 @@ export async function seedDemo(client: DemoClient, photosDir: string): Promise<v
     throw new UserError('Ce site n’est pas une démonstration : il ne sera pas remplacé.')
 
   await clearDemo()
+  await resetDemoAccount()
   const pages = await applyStarter({
     trade: trade.id,
     name: client.name,
@@ -144,4 +147,25 @@ async function fill(id: string, blocks: Block[]) {
     where: { id },
     data: { draft: { ...(doc.draft as object), blocks } },
   })
+}
+
+/** Le compte public de la démonstration, remis à son mot de passe affiché. */
+async function resetDemoAccount() {
+  const { email, name, password } = DEMO_ACCOUNT
+  const fresh = {
+    name,
+    role: 'EDITOR' as const,
+    passwordHash: await hashPassword(password),
+    totpSecret: null,
+    totpLastStep: 0,
+    recoveryCodes: [],
+    deletedAt: null,
+  }
+  const { id } = await db.user.upsert({
+    where: { email },
+    create: { email, ...fresh },
+    update: fresh,
+    select: { id: true },
+  })
+  await db.session.deleteMany({ where: { userId: id } })
 }

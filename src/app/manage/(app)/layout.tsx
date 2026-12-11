@@ -17,6 +17,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <Sidebar
         siteName={settings.name}
         owner={user.role === 'OWNER'}
+        visitor={user.visitor}
         unread={unread}
         demo={settings.demo}
         shop={settings.shop.enabled}

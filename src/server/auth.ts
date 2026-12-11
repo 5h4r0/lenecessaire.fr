@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isDemoAccount } from '@/core/demo-account'
 import { UserError } from '@/core/errors'
 import { db } from './db'
 import { allowAttempt, clearAttempts } from './rate-limit'
@@ -26,6 +27,8 @@ export type CurrentUser = {
   email: string
   role: 'OWNER' | 'EDITOR'
   hasTotp: boolean
+  /** Compte public des démonstrations, aux droits réduits. */
+  visitor: boolean
 }
 
 export async function createUser(input: z.input<typeof newUserSchema>) {
@@ -130,6 +133,7 @@ export async function createPasswordReset(
   input: string,
 ): Promise<{ email: string; code: string } | null> {
   const email = input.trim().toLowerCase()
+  if (isDemoAccount(email)) return null
   if (!(await allowAttempt(`forgot:account:${sha256(email)}`, 5, 3600))) return null
   const user = await db.user.findFirst({
     where: { email, deletedAt: null },
@@ -190,8 +194,10 @@ export async function login(
 ): Promise<LoginResult> {
   const email = input.email.trim().toLowerCase()
   const accountKey = `login:account:${sha256(email)}`
+  // Le compte de démonstration est partagé : un visiteur qui se trompe dix fois
+  // ne doit pas le bloquer pour tous. La limite par adresse IP reste.
   const [byAccount, byIp] = await Promise.all([
-    allowAttempt(accountKey, 10, 900),
+    isDemoAccount(email) || allowAttempt(accountKey, 10, 900),
     allowAttempt(`login:ip:${ip}`, 30, 900),
   ])
   if (!byAccount || !byIp) throw new UserError('Trop d’essais. Réessaie dans 15 minutes.')
@@ -238,7 +244,7 @@ export async function userFromToken(token: string | undefined): Promise<CurrentU
   })
   if (!session || session.expiresAt < new Date() || session.user.deletedAt) return null
   const { id, name, email, role, totpSecret } = session.user
-  return { id, name, email, role, hasTotp: totpSecret !== null }
+  return { id, name, email, role, hasTotp: totpSecret !== null, visitor: isDemoAccount(email) }
 }
 
 export const logout = (token: string) =>

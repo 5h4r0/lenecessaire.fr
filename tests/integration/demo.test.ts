@@ -1,9 +1,11 @@
 import { readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { DEMO_ACCOUNT } from '@/core/demo-account'
 import { findPlaceholders } from '@/core/placeholders'
 import { isShopOpen } from '@/core/shop'
 import { DEMOS } from '@/demo'
+import { createPasswordReset, login, userFromToken } from '@/server/auth'
 import { db } from '@/server/db'
 import { seedDemo } from '@/server/demo'
 import * as documents from '@/server/documents'
@@ -80,5 +82,22 @@ describe('démonstrations', () => {
     await documents.createDocument({ type: 'PAGE', title: 'Mon travail' })
     await expect(seed('macon')).rejects.toThrow('pas une démonstration')
     expect(await db.document.count()).toBe(1)
+  })
+
+  it('ouvre un compte de visite partagé, que les erreurs des autres ne bloquent pas', async () => {
+    await seed('macon')
+    const { email, password } = DEMO_ACCOUNT
+    for (let i = 0; i < 12; i++)
+      await expect(login({ email, password: 'faux', code: '' }, `ip-${i}`)).rejects.toThrow()
+    const result = await login({ email, password, code: '' }, 'ip')
+    if (result.status !== 'ok') throw new Error('connexion attendue')
+    expect(await userFromToken(result.token)).toMatchObject({ role: 'EDITOR', visitor: true })
+    expect(await createPasswordReset(email)).toBeNull()
+
+    await db.user.update({ where: { email }, data: { passwordHash: 'x', deletedAt: new Date() } })
+    await seed('macon')
+    expect(await userFromToken(result.token)).toBeNull()
+    expect((await login({ email, password, code: '' }, 'ip')).status).toBe('ok')
+    expect(await db.user.count({ where: { email } })).toBe(1)
   })
 })

@@ -11,7 +11,7 @@ const format = new Intl.DateTimeFormat('fr', {
 })
 
 export default async function OrdersPage() {
-  await requirePage()
+  await requirePage('STAFF')
   for (const outcome of await refreshLateOrders()) notifyOutcome(outcome)
   const orders = await listOrders()
   return (

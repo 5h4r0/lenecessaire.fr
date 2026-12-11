@@ -32,7 +32,7 @@ export async function trashProductAction(input: unknown) {
 }
 
 export async function advanceOrderAction(input: unknown) {
-  return run('EDITOR', async () => {
+  return run('STAFF', async () => {
     const data = z.object({ id, to: z.enum(['PREPARED', 'DONE']) }).parse(input)
     await advanceOrder(data.id, data.to)
     after(() =>

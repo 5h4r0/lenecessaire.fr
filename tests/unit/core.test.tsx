@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import type { RenderContext } from '@/blocks/context'
 import { BLOCK_TYPES, createBlock } from '@/blocks/registry'
 import { BlockView } from '@/blocks/views'
+import { canAccess } from '@/core/access'
 import { hasLeadingZeroBits } from '@/core/challenge'
+import { isDemoAccount } from '@/core/demo-account'
 import { isSafeLink, isStripePaymentLink, parseEmbed } from '@/core/links'
 import { documentPath, parsePath } from '@/core/paths'
 import { findPlaceholders, todo } from '@/core/placeholders'
@@ -151,5 +153,33 @@ describe('divers', () => {
     expect(detectType(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg">'))).toBeNull()
     expect(detectType(Buffer.from('<html><script>'))).toBeNull()
     expect(detectType(Buffer.from('MZ executable'))).toBeNull()
+  })
+})
+
+describe('droits', () => {
+  const owner = { role: 'OWNER', visitor: false } as const
+  const editor = { role: 'EDITOR', visitor: false } as const
+  const visitor = { role: 'EDITOR', visitor: true } as const
+
+  it('réserve au propriétaire ce qui est à lui', () => {
+    expect([owner, editor, visitor].map((user) => canAccess(user, 'OWNER'))).toEqual([
+      true,
+      false,
+      false,
+    ])
+  })
+
+  it('tient le compte de démonstration à l’écart des données des visiteurs', () => {
+    expect([owner, editor, visitor].map((user) => canAccess(user, 'STAFF'))).toEqual([
+      true,
+      true,
+      false,
+    ])
+    expect(canAccess(visitor, 'EDITOR')).toBe(true)
+  })
+
+  it('reconnaît le compte de démonstration quelle que soit la casse', () => {
+    expect(isDemoAccount(' Visite@LeNecessaire.fr ')).toBe(true)
+    expect(isDemoAccount('visite@exemple.fr')).toBe(false)
   })
 })

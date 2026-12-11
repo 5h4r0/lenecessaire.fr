@@ -33,6 +33,12 @@ La commande remet aussi une démo à neuf. Elle refuse un site qui n'est pas en
 démonstration. Les faux clients sont dans `src/demo/`, leurs photos (CC0) et
 leurs sources dans `demo/photos/`.
 
+Elle crée aussi le compte de visite, dont les identifiants s'affichent sur la
+page de connexion d'une démo (`src/core/demo-account.ts`). Ce compte modifie le
+site, mais ne voit ni les messages ni les commandes, n'envoie pas de fichiers et
+ne change pas ses identifiants. `pnpm build` compile aussi la commande dans
+`.next/standalone/demo-seed.mjs`, que l'image lance chaque nuit.
+
 ## Au quotidien
 
 | Commande | Effet |

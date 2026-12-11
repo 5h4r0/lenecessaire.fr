@@ -9,7 +9,7 @@ const format = new Intl.DateTimeFormat('fr', {
 })
 
 export default async function MessagesPage() {
-  await requirePage()
+  await requirePage('STAFF')
   const messages = await listMessages()
   return (
     <>
