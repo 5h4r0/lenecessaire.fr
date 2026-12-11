@@ -42,6 +42,9 @@ CMS Next.js pour TPE et auto-entrepreneurs. Périmètre et décisions :
   l'ouverture d'un paiement.
 - `DATA_DIR` doit être absolu : le serveur change de dossier au démarrage.
 - `test:e2e` teste la version construite : lancer `pnpm build` avant.
+- Après chaque `pnpm build`, relancer les démos locales (`bash data/demos.sh`) :
+  le serveur déjà lancé garde l'ancienne version en mémoire et demande des CSS
+  qui n'existent plus (erreur 500, type « text/plain »).
 - Versions de `postcss` et `vite` fixées dans `pnpm-workspace.yaml` : les plus
   récentes ne s'installaient pas le 06/12/2026.
 - WSL à 8 Go : une seule tâche lourde à la fois.
