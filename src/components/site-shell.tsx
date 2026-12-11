@@ -13,16 +13,24 @@ function Links({
   items,
   ctx,
   current,
+  action = false,
 }: {
   items: { label: string; href: string }[]
   ctx: RenderContext
   current: string
+  /** Le dernier lien est l'action principale : le style Artisan en fait un bouton. */
+  action?: boolean
 }) {
-  return items.map((item) => {
+  return items.map((item, index) => {
     const href = resolveHref(item.href, ctx)
     if (!href) return null
     return (
-      <a key={item.label + href} href={href} aria-current={href === current ? 'page' : undefined}>
+      <a
+        key={item.label + href}
+        href={href}
+        aria-current={href === current ? 'page' : undefined}
+        className={action && index === items.length - 1 ? 'nav-action' : undefined}
+      >
         {item.label}
       </a>
     )
@@ -80,7 +88,7 @@ export function SiteShell({ ctx, alternates, current, children }: Props) {
             )}
           </a>
           <nav className="nav-wide" aria-label={labels.menu}>
-            <Links items={menus.header} ctx={ctx} current={current} />
+            <Links items={menus.header} ctx={ctx} current={current} action />
             {shop}
             {languages}
           </nav>

@@ -18,6 +18,15 @@
   overflow-wrap: break-word;
   -webkit-text-size-adjust: 100%;
 }
+/* Le pied de page reste en bas, même sur une page courte. */
+body.site {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+body.site > main {
+  flex: 1;
+}
 .site h1,
 .site h2,
 .site h3,
@@ -710,6 +719,273 @@
 @media (prefers-reduced-motion: reduce) {
   .site * {
     scroll-behavior: auto !important;
+  }
+}
+
+/* Chiffres clés de l'accroche, communs aux deux styles. */
+.site .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin: 2rem 0 0;
+}
+.site .facts div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+.site .facts dt {
+  font: 700 1.25rem / 1.1 var(--font-heading);
+  color: var(--primary);
+}
+.site .facts dd {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.site .hero-cover .facts dt {
+  color: inherit;
+}
+.site .card .more {
+  display: none;
+}
+
+/* Style Artisan : sobre et éditorial, pour les métiers du bâtiment et de
+   l'artisanat. Titres en capitales, accent réservé aux détails (numéros,
+   petits titres), action principale toujours visible. */
+.site-artisan {
+  --gold: color-mix(in srgb, var(--accent) 80%, var(--text));
+}
+.site-artisan h1,
+.site-artisan h2 {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.08;
+}
+.site-artisan h1 {
+  font-size: clamp(1.9rem, 0.9rem + 5cqi, 4.4rem);
+}
+.site-artisan :is(h1, h2) {
+  hyphens: auto;
+}
+.site-artisan h2 {
+  font-size: clamp(1.4rem, 1.1rem + 1.2cqi, 1.9rem);
+  letter-spacing: 0.03em;
+}
+.site-artisan .eyebrow {
+  display: inline-block;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 70%, #fff);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.site-artisan .btn {
+  border-radius: max(var(--radius), 6px);
+}
+.site-artisan .btn-ghost {
+  border-width: 1px;
+  border-color: var(--line);
+  color: var(--text);
+}
+
+/* En-tête : le dernier lien du menu devient le bouton d'action. */
+.site-artisan .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+.site-artisan .site-header nav a {
+  font-size: 0.95rem;
+}
+.site-artisan .nav-wide .nav-action {
+  order: 10;
+  padding: 0.55rem 1.1rem;
+  border-radius: max(var(--radius), 6px);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+.site-artisan .nav-wide .nav-action:hover,
+.site-artisan .nav-wide .nav-action[aria-current] {
+  text-decoration: none;
+  filter: brightness(1.15);
+}
+
+/* Accroche */
+.site-artisan .block-hero.bg-soft {
+  background: transparent;
+}
+.site-artisan .hero-split .hero-image img {
+  aspect-ratio: 5 / 4;
+  border-radius: calc(var(--radius) * 1.6);
+  box-shadow: 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.35);
+}
+.site-artisan .facts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  max-width: 34rem;
+  gap: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.site-artisan .facts div {
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-inline: clamp(0.75rem, 3cqi, 1.5rem);
+  border-left: 1px solid var(--line);
+}
+.site-artisan .facts div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.site-artisan .facts dt {
+  overflow-wrap: anywhere;
+  font-size: 1.6rem;
+  color: var(--text);
+}
+
+/* Cartes des prestations et réalisations */
+.site-artisan .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+  gap: 1.25rem;
+}
+.site-artisan .card {
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--bg) 60%, #fff);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.site-artisan .card > img {
+  width: calc(100% + 2.5rem);
+  margin: -1.25rem -1.25rem 1.1rem;
+  aspect-ratio: 4 / 3;
+}
+.site-artisan .card h3 {
+  font-size: 1.05rem;
+}
+.site-artisan .card p {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.site-artisan .card-link:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 1rem 2rem -1.25rem rgb(0 0 0 / 0.3);
+}
+.site-artisan .card .more {
+  display: block;
+  margin-top: auto;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.site-artisan .card .meta {
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Étapes numérotées 01, 02… */
+.site-artisan .steps {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+.site-artisan .steps li {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) 60%, #fff);
+}
+.site-artisan .steps li::before {
+  content: counter(step, decimal-leading-zero) ".";
+  display: block;
+  margin-bottom: 0.6rem;
+  font: 600 1.6rem / 1 var(--font-heading);
+  color: var(--gold);
+}
+.site-artisan .steps h3::before {
+  content: none;
+}
+.site-artisan .steps h3 {
+  font-size: 1rem;
+}
+.site-artisan .steps p {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+/* Avis */
+.site-artisan .review blockquote {
+  font-style: italic;
+}
+
+/* Appel à l'action : un panneau plutôt qu'une bande. */
+.site-artisan .block-cta.bg-strong {
+  background: transparent;
+  color: var(--text);
+}
+.site-artisan .block-cta .cta {
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(2rem, 1rem + 4cqi, 3.5rem);
+  border-radius: calc(var(--radius) * 1.6);
+  background: var(--primary);
+  color: var(--on-primary);
+  text-align: center;
+  --muted: color-mix(in srgb, var(--on-primary) 80%, var(--primary));
+}
+.site-artisan .block-cta .cta h2 {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.site-artisan .block-cta .cta .lead {
+  margin-inline: auto;
+}
+.site-artisan .block-cta .btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.site-artisan .block-cta .btn-ghost {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+/* Pied de page foncé */
+.site-artisan .site-footer {
+  border-top: 0;
+  background: color-mix(in srgb, var(--primary) 88%, #000);
+  color: var(--on-primary);
+}
+
+@container (min-width: 60rem) {
+  /* Titre à gauche, contenu à droite : la page respire et se lit en colonne. */
+  .site-artisan :is(.block-steps, .block-reviews) .wrap:has(> .title) {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) 3fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .site-artisan .grid:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .site-artisan .block-steps .steps {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-artisan .card {
+    transition: none;
   }
 }
 

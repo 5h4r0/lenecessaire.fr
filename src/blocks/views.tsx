@@ -74,6 +74,7 @@ function Hint({ ctx, children }: { ctx: RenderContext; children: ReactNode }) {
 function Hero({ block, ctx }: ViewProps<'hero'>) {
   const hasImage = block.image !== null && ctx.media[block.image] !== undefined
   const layout = hasImage ? block.layout : 'center'
+  const facts = block.facts.filter((fact) => fact.value && fact.label)
   return (
     <div className={`hero hero-${layout}`}>
       <div className="hero-text">
@@ -81,6 +82,16 @@ function Hero({ block, ctx }: ViewProps<'hero'>) {
         {block.title && <h1>{block.title}</h1>}
         <Lead>{block.text}</Lead>
         <Buttons items={[block.primary, block.secondary]} ctx={ctx} />
+        {facts.length > 0 && (
+          <dl className="facts">
+            {facts.map((fact) => (
+              <div key={fact.value + fact.label}>
+                <dt>{fact.value}</dt>
+                <dd>{fact.label}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
       {hasImage && layout !== 'center' && (
         <div className="hero-image">
@@ -355,6 +366,9 @@ function Collection({ block, ctx }: ViewProps<'collection'>) {
               <a href={item.path}>{item.title}</a>
             </h3>
             {item.excerpt && <p>{item.excerpt}</p>}
+            <span className="more" aria-hidden="true">
+              {LABELS[ctx.locale].readMore} →
+            </span>
           </article>
         ))}
       </div>

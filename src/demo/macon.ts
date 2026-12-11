@@ -151,10 +151,15 @@ export const MACON = defineDemo({
       home: [
         createBlock('hero', {
           eyebrow: 'Maçon à Villebourg et dans un rayon de 30 km',
-          title: 'Construire, agrandir, rénover',
+          title: 'Construire, agrandir, rénover.',
           text: 'Gros œuvre, extensions, rénovation de murs anciens et aménagements extérieurs, pour les particuliers et les petits professionnels.',
           image: photo('hero'),
-          layout: 'cover',
+          layout: 'split',
+          facts: [
+            { value: '2004', label: 'Année de création' },
+            { value: '3', label: 'Compagnons' },
+            { value: '30 km', label: 'Autour de Villebourg' },
+          ],
           primary: quote,
           secondary: link(services, pages.services),
         }),

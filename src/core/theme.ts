@@ -2,7 +2,15 @@
  * Polices installées sur les appareils : aucun téléchargement, donc aucune
  * requête vers Google et un affichage immédiat.
  */
-export const FONT_KEYS = ['system', 'humanist', 'geometric', 'serif', 'slab', 'rounded'] as const
+export const FONT_KEYS = [
+  'system',
+  'humanist',
+  'geometric',
+  'serif',
+  'display',
+  'slab',
+  'rounded',
+] as const
 export type FontKey = (typeof FONT_KEYS)[number]
 
 export const FONTS: Record<FontKey, { label: string; stack: string }> = {
@@ -19,6 +27,12 @@ export const FONTS: Record<FontKey, { label: string; stack: string }> = {
     label: 'Classique',
     stack: "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif",
   },
+  // Palatino est livrée avec Windows, macOS et iOS : un titre élégant sans rien télécharger.
+  display: {
+    label: 'Élégante',
+    stack:
+      "'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', P052, 'Iowan Old Style', Georgia, serif",
+  },
   slab: {
     label: 'Solide',
     stack: "Rockwell, 'Rockwell Nova', 'Roboto Slab', 'DejaVu Serif', 'Sitka Small', serif",
@@ -29,6 +43,17 @@ export const FONTS: Record<FontKey, { label: string; stack: string }> = {
       "ui-rounded, 'Hiragino Maru Gothic ProN', Quicksand, Comfortaa, 'Arial Rounded MT', Calibri, sans-serif",
   },
 }
+
+/**
+ * Style d'ensemble du site. `artisan` : titres en capitales, chiffres clés,
+ * étapes numérotées, bouton d'action dans le menu, pied de page foncé.
+ */
+export const STYLE_KEYS = ['simple', 'artisan'] as const
+export type StyleKey = (typeof STYLE_KEYS)[number]
+export const STYLES: Record<StyleKey, string> = { simple: 'Sobre', artisan: 'Artisan' }
+
+/** Classes du `<body>` d'un site public. */
+export const siteClass = (theme: { style: StyleKey }) => `site site-${theme.style}`
 
 function luminance(hex: string): number {
   const channel = (start: number) => {
@@ -56,6 +81,7 @@ type Theme = {
   headingFont: FontKey
   bodyFont: FontKey
   radius: number
+  style: StyleKey
 }
 
 export const themeVariables = (theme: Theme): Record<string, string> => ({

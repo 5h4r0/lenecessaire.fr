@@ -84,6 +84,16 @@ describe('démonstrations', () => {
     expect(await db.document.count()).toBe(1)
   })
 
+  it('donne le style Artisan aux métiers du bâtiment, avec des chiffres clés', async () => {
+    await seed('macon')
+    expect((await getSettings()).theme.style).toBe('artisan')
+    const home = (await documents.listPublicDocuments()).find((page) => page.isHome)
+    const hero = home?.content.blocks.find((block) => block.type === 'hero')
+    expect(hero?.type === 'hero' && hero.facts.length).toBe(3)
+    await seed('boutique')
+    expect((await getSettings()).theme.style).toBe('simple')
+  })
+
   it('ouvre un compte de visite partagé, que les erreurs des autres ne bloquent pas', async () => {
     await seed('macon')
     const { email, password } = DEMO_ACCOUNT

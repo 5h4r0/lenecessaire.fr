@@ -2,7 +2,7 @@ import { createBlock } from '@/blocks/registry'
 import type { Block } from '@/blocks/schema'
 import { todo } from '@/core/placeholders'
 import { richTextFrom } from '@/core/rich-text'
-import type { FontKey } from '@/core/theme'
+import type { FontKey, StyleKey } from '@/core/theme'
 import type { Layout, Trade } from './trades'
 
 type Links = { contact: string; services: string; gallery: string; about: string }
@@ -12,6 +12,9 @@ type LayoutInfo = {
   gallery: string | null
   action: string
   fonts: [FontKey, FontKey]
+  style: StyleKey
+  /** Chiffres clés de l'accroche, à remplir par le client : jamais inventés. */
+  facts: string[]
   radius: number
   steps: [string, string][]
   questions: string[]
@@ -23,7 +26,9 @@ export const LAYOUTS: Record<Layout, LayoutInfo> = {
     services: 'Nos travaux',
     gallery: 'Réalisations',
     action: 'Demander un devis',
-    fonts: ['slab', 'system'],
+    fonts: ['display', 'humanist'],
+    style: 'artisan',
+    facts: ['Année de création', 'Personnes dans l’équipe', 'Zone d’intervention'],
     radius: 4,
     steps: [
       ['On échange', 'Vous nous décrivez votre projet, par téléphone ou par message.'],
@@ -43,6 +48,8 @@ export const LAYOUTS: Record<Layout, LayoutInfo> = {
     gallery: null,
     action: 'Prendre rendez-vous',
     fonts: ['humanist', 'humanist'],
+    style: 'simple',
+    facts: [],
     radius: 18,
     steps: [],
     questions: ['Comment prendre rendez-vous ?', 'Puis-je annuler ou déplacer ?', 'Où se garer ?'],
@@ -53,6 +60,8 @@ export const LAYOUTS: Record<Layout, LayoutInfo> = {
     gallery: null,
     action: 'Nous contacter',
     fonts: ['serif', 'humanist'],
+    style: 'simple',
+    facts: [],
     radius: 6,
     steps: [],
     questions: [
@@ -67,6 +76,8 @@ export const LAYOUTS: Record<Layout, LayoutInfo> = {
     gallery: null,
     action: 'Nous contacter',
     fonts: ['system', 'system'],
+    style: 'simple',
+    facts: [],
     radius: 10,
     steps: [
       ['Vous nous contactez', 'Par téléphone ou avec le formulaire.'],
@@ -81,6 +92,8 @@ export const LAYOUTS: Record<Layout, LayoutInfo> = {
     gallery: null,
     action: 'Parler de mon projet',
     fonts: ['geometric', 'system'],
+    style: 'simple',
+    facts: [],
     radius: 8,
     steps: [
       ['Un premier échange', 'Pour comprendre votre situation et vérifier que je peux vous aider.'],
@@ -95,6 +108,8 @@ export const LAYOUTS: Record<Layout, LayoutInfo> = {
     gallery: null,
     action: 'Nous trouver',
     fonts: ['serif', 'system'],
+    style: 'simple',
+    facts: [],
     radius: 12,
     steps: [],
     questions: ['Peut-on réserver ou commander ?', 'Quels moyens de paiement acceptez-vous ?'],
@@ -105,6 +120,8 @@ export const LAYOUTS: Record<Layout, LayoutInfo> = {
     gallery: 'Galerie',
     action: 'Nous écrire',
     fonts: ['geometric', 'humanist'],
+    style: 'simple',
+    facts: [],
     radius: 0,
     steps: [],
     questions: [],
@@ -124,6 +141,7 @@ export function homeBlocks(trade: Trade, links: Links): Block[] {
       text: trade.intro,
       primary: link(layout.action, links.contact),
       secondary: link(layout.services, links.services),
+      facts: layout.facts.map((label) => ({ value: todo('chiffre'), label })),
       background: 'soft',
     }),
     createBlock('collection', { title: layout.services, source: 'SERVICE', limit: 6 }),

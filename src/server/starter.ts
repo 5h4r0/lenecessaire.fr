@@ -131,14 +131,23 @@ export async function applyStarter({
     shop: withShop
       ? { enabled: true, shipping: true, shippingCents: 590, freeFromCents: 6000 }
       : undefined,
-    theme: { primary, accent, background, headingFont, bodyFont, radius: layout.radius },
+    theme: {
+      primary,
+      accent,
+      background,
+      headingFont,
+      bodyFont,
+      radius: layout.radius,
+      style: layout.style,
+    },
     menus: {
       fr: {
         header: [
           entry(layout.services, services),
           ...(layout.gallery ? [entry(layout.gallery, gallery)] : []),
           entry('À propos', about),
-          entry('Contact', contact),
+          // Style Artisan : ce dernier lien devient le bouton d'action du menu.
+          entry(layout.style === 'artisan' ? layout.action : 'Contact', contact),
         ],
         footer: [entry('Contact', contact), entry('Mentions légales', legal)],
       },

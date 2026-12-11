@@ -24,6 +24,7 @@ export const blockSchema = z.discriminatedUnion('type', [
     primary: button,
     secondary: button,
     layout: z.enum(['split', 'cover', 'center']).default('split'),
+    facts: list(z.object({ value: z.string().max(40).default(''), label: line }), 4),
   }),
   z.object({ ...common, type: z.literal('text'), body: richTextSchema }),
   z.object({

@@ -44,7 +44,7 @@ export const TRADES: Trade[] = [
     BUILD,
     'works',
     'GeneralContractor',
-    ['#2c5140', '#c9d67a', '#fbfcf8'],
+    ['#1f3d2b', '#b08a4a', '#f7f4ec'],
     'Construire, agrandir, rénover',
     'Gros œuvre, extension et rénovation : des travaux de maçonnerie étudiés avec vous, du premier relevé à la remise en état du chantier.',
     [

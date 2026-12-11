@@ -39,7 +39,7 @@ import { BLOCK_TYPES, BLOCKS, createBlock, type Field } from '@/blocks/registry'
 import type { Block, BlockType, DocumentContent } from '@/blocks/schema'
 import { BlockView } from '@/blocks/views'
 import { findPlaceholders } from '@/core/placeholders'
-import { themeVariables } from '@/core/theme'
+import { siteClass, themeVariables } from '@/core/theme'
 import { Dialog } from './dialog'
 import { useEditorData } from './editor-data'
 import { FieldsForm } from './fields'
@@ -253,7 +253,7 @@ export function PageEditor(props: Props) {
       <div className="editor-body">
         <div className="canvas">
           <div
-            className={mobile ? 'site canvas-page canvas-mobile' : 'site canvas-page'}
+            className={`${siteClass(ctx.settings.theme)} canvas-page${mobile ? ' canvas-mobile' : ''}`}
             style={themeVariables(ctx.settings.theme) as CSSProperties}
           >
             <DndContext

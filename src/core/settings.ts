@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { linkSchema } from './links'
-import { FONT_KEYS } from './theme'
+import { FONT_KEYS, STYLE_KEYS } from './theme'
 
 const line = z.string().max(300).default('')
 const color = z.string().regex(/^#[0-9a-f]{6}$/i, 'Couleur attendue au format #rrggbb.')
@@ -75,6 +75,7 @@ export const siteSettingsSchema = z.object({
       headingFont: z.enum(FONT_KEYS).default('system'),
       bodyFont: z.enum(FONT_KEYS).default('system'),
       radius: z.number().int().min(0).max(28).default(10),
+      style: z.enum(STYLE_KEYS).default('simple'),
     })
     .prefault({}),
   hours: z

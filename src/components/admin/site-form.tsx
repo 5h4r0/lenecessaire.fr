@@ -5,7 +5,15 @@ import { saveSiteAction } from '@/app/manage/actions'
 import type { Field } from '@/blocks/registry'
 import { LOCALE_LABELS } from '@/core/paths'
 import type { Locale, SiteSettingsData } from '@/core/settings'
-import { FONT_KEYS, FONTS, themeVariables, themeWarnings } from '@/core/theme'
+import {
+  FONT_KEYS,
+  FONTS,
+  STYLE_KEYS,
+  STYLES,
+  siteClass,
+  themeVariables,
+  themeWarnings,
+} from '@/core/theme'
 import { FieldsForm } from './fields'
 import { SaveSection } from './save-section'
 
@@ -39,6 +47,13 @@ const MENUS: Field[] = [
   { kind: 'list', name: 'footer', label: 'Pied de page', item: 'Lien', max: 20, fields: MENU_ITEM },
 ]
 const THEME: Field[] = [
+  {
+    kind: 'select',
+    name: 'style',
+    label: 'Style',
+    hint: 'Artisan : titres en capitales, chiffres clés, étapes numérotées, dernier lien du menu en bouton.',
+    options: STYLE_KEYS.map((key) => [key, STYLES[key]]),
+  },
   {
     kind: 'select',
     name: 'headingFont',
@@ -107,7 +122,10 @@ export function SiteForm({ initial }: { initial: SiteSettingsData }) {
             {warning}
           </p>
         ))}
-        <div className="site theme-preview" style={themeVariables(data.theme) as CSSProperties}>
+        <div
+          className={`${siteClass(data.theme)} theme-preview`}
+          style={themeVariables(data.theme) as CSSProperties}
+        >
           <div className="wrap">
             <h2>Un titre de votre site</h2>
             <p>Un paragraphe pour juger de la lisibilité du texte sur le fond choisi.</p>

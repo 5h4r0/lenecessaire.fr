@@ -65,6 +65,18 @@ export const BLOCKS: Record<BlockType, BlockDefinition> = {
           ['center', 'Texte centré'],
         ],
       },
+      {
+        kind: 'list',
+        name: 'facts',
+        label: 'Chiffres clés',
+        item: 'Chiffre',
+        max: 4,
+        hint: 'Des faits vérifiables, comme « 2004 » et « Année de création ». Jamais de note ou de label inventé.',
+        fields: [
+          { kind: 'text', name: 'value', label: 'Chiffre' },
+          { kind: 'text', name: 'label', label: 'Ce qu’il mesure' },
+        ],
+      },
     ],
     defaults: { title: 'Un titre clair' },
   },

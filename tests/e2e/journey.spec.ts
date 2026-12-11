@@ -279,7 +279,8 @@ test('une démonstration reste invisible pour Google et tient sur mobile', async
     ).toBeLessThanOrEqual(0)
   }
   await page.getByText('Menu', { exact: true }).click()
-  await page.locator('.nav-small').getByRole('link', { name: 'Contact' }).click()
+  // Style Artisan : le lien vers le contact porte l'action du métier.
+  await page.locator('.nav-small').getByRole('link', { name: 'Demander un devis' }).click()
   await expect(page).toHaveURL(/\/contact$/)
 })
 

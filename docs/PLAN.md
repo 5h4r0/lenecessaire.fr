@@ -72,6 +72,14 @@ Ajouté le même soir :
 - surveillance horaire par GitHub Actions : sites, certificats et fraîcheur des
   tâches nocturnes.
 
+Style « Artisan » ajouté le 11/12/2026 (cible : artisans, TPE et PME) : réglage
+`theme.style` (Sobre ou Artisan), donné d'office aux métiers du bâtiment. Il
+apporte des titres en capitales avec la police « Élégante » (Palatino, déjà
+présente sur les appareils), les chiffres clés de l'accroche (à remplir par le
+client, jamais inventés), des étapes numérotées, des titres de section à gauche,
+le dernier lien du menu en bouton, une bande d'appel en panneau et un pied de
+page foncé. Ni carrousel, ni faux label, ni note inventée.
+
 Reste pour le sprint 8 : la CI qui construit l'image, les clés Stripe de test
 pour payer en ligne, la migration de la base outillée dans l'image, et
 kadath.fr.
