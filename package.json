@@ -19,6 +19,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "site:create": "tsx --env-file=.env scripts/create-site.ts",
+    "demo:seed": "tsx --env-file=.env scripts/demo-seed.ts",
     "user:create": "tsx --env-file=.env scripts/create-user.ts",
     "stripe:fake": "tsx --env-file=.env scripts/fake-stripe.ts",
     "import:wp": "tsx --env-file=.env scripts/import-wordpress.ts"

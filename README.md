@@ -20,7 +20,18 @@ pnpm site:create macon "Maçonnerie Démo" demo
 pnpm user:create moi@exemple.fr "Mon nom"
 ```
 
-`pnpm site:create` sans argument affiche la liste des métiers.
+`pnpm site:create` sans argument affiche la liste des métiers. Sans `demo`, le
+site naît structuré mais sans aucun faux contenu : c'est la version client.
+
+Pour une démonstration remplie (textes, photos, avis « Exemple », produits) :
+
+```bash
+pnpm demo:seed macon       # ou boutique
+```
+
+La commande remet aussi une démo à neuf. Elle refuse un site qui n'est pas en
+démonstration. Les faux clients sont dans `src/demo/`, leurs photos (CC0) et
+leurs sources dans `demo/photos/`.
 
 ## Au quotidien
 

@@ -397,6 +397,8 @@ function Reviews({ block, ctx }: ViewProps<'reviews'>) {
               {review.author}
               {review.source && ` · ${review.source}`}
             </figcaption>
+            {/* Une capture d'écran ne doit jamais faire passer un avis de démonstration pour vrai. */}
+            {ctx.settings.demo && <p className="review-sample">Exemple</p>}
           </figure>
         ))}
       </div>

@@ -317,6 +317,18 @@
   margin-top: auto;
   font-weight: 600;
 }
+.site .review-sample {
+  order: -1;
+  align-self: start;
+  margin: 0 0 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
 .site .price {
   font-size: 1.5rem;
   font-weight: 700;

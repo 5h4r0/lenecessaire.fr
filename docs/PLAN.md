@@ -64,6 +64,13 @@ dans `.next/standalone` : construire l'image sans ce fichier.
 
 ### Sprint 7 bis : décisions du 11/12/2026
 
+**Fait le 11/12/2026**, en local : `pnpm demo:seed macon|boutique`, 26 photos
+CC0 avec leurs sources, deux tailles d'image (640 et 1600 px), mention
+« Exemple » sur les avis d'une démo. Les deux démos sont remplies. Reste pour
+le sprint 8 : la remise à neuf chaque nuit et la connexion de démo à droits
+limités. L'image Docker n'aura ni `tsx` ni les scripts : prévoir de lancer le
+remplissage depuis l'image (commande compilée ou action du back-office).
+
 - **Deux façons de remplir la même application.** Version client : le métier
   pose la structure et des `[À compléter : …]`, sans aucun fait inventé (l'état
   actuel). Version démo : la même chose, puis un fichier de faux contenus par

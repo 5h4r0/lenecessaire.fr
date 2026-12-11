@@ -21,11 +21,27 @@ import { getSettings, saveSettings } from './settings'
 
 type Input = { trade: string; name: string; demo: boolean; authorId: string | null }
 
+/** Pages créées, par rôle : la démonstration les remplit ensuite. */
+export type StarterPages = {
+  home: string
+  services: string
+  about: string
+  contact: string
+  legal: string
+  /** Chaîne vide si la mise en page n'a pas de galerie. */
+  gallery: string
+}
+
 /**
  * Crée un site complet pour un métier. Refuse de remplacer un site existant,
  * sauf s'il est en démonstration.
  */
-export async function applyStarter({ trade: tradeId, name, demo, authorId }: Input): Promise<void> {
+export async function applyStarter({
+  trade: tradeId,
+  name,
+  demo,
+  authorId,
+}: Input): Promise<StarterPages> {
   const trade = findTrade(tradeId)
   if (!trade) throw new UserError('Métier inconnu.')
   const layout = LAYOUTS[trade.layout]
@@ -129,4 +145,5 @@ export async function applyStarter({ trade: tradeId, name, demo, authorId }: Inp
     },
   })
   if (demo) for (const id of ids) await publishDocument(id, authorId)
+  return { home, services, about, contact, legal, gallery }
 }

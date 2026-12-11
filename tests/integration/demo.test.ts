@@ -1,0 +1,84 @@
+import { readdir } from 'node:fs/promises'
+import path from 'node:path'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { findPlaceholders } from '@/core/placeholders'
+import { isShopOpen } from '@/core/shop'
+import { DEMOS } from '@/demo'
+import { db } from '@/server/db'
+import { seedDemo } from '@/server/demo'
+import * as documents from '@/server/documents'
+import { getSettings, saveSettings } from '@/server/settings'
+import { resetDatabase } from '../reset'
+
+const seed = (id: string) => {
+  const client = DEMOS[id]
+  if (!client) throw new Error(id)
+  return seedDemo(client, path.resolve('demo/photos', id))
+}
+
+const snapshot = async () => ({
+  documents: await db.document.count(),
+  media: await db.media.count(),
+  products: await db.product.count(),
+  files: (await readdir(path.resolve('data/test/media'))).length,
+})
+
+beforeEach(async () => {
+  await resetDatabase()
+  await saveSettings({ name: 'Test' })
+})
+
+describe('démonstrations', () => {
+  it.each(Object.keys(DEMOS))('%s remplit toutes les pages, sans texte à compléter', async (id) => {
+    await seed(id)
+    const settings = await getSettings()
+    expect(settings.demo).toBe(true)
+    expect(findPlaceholders(settings)).toEqual([])
+
+    const pages = await documents.listPublicDocuments()
+    expect(findPlaceholders(pages.map((page) => [page.title, page.content]))).toEqual([])
+    expect(pages.filter((page) => page.isHome)).toHaveLength(1)
+
+    // Chaque lien et chaque image visent une page ou un média qui existent.
+    const ids = new Set(pages.map((page) => page.id))
+    const text = JSON.stringify([pages.map((page) => page.content), settings])
+    for (const [, doc] of text.matchAll(/doc:([0-9a-f-]{36})/g))
+      expect(ids.has(doc as string)).toBe(true)
+    const media = new Set((await db.media.findMany({ select: { id: true } })).map((m) => m.id))
+    const used = [...text.matchAll(/"(?:image|cover|photo)":"([0-9a-f-]{36})"/g)].map(([, m]) => m)
+    expect(used.length).toBeGreaterThan(3)
+    for (const m of used) expect(media.has(m as string)).toBe(true)
+  })
+
+  it('ouvre la boutique de la démo boutique, avec ses photos', async () => {
+    await seed('boutique')
+    expect(isShopOpen(await getSettings())).toBe(true)
+    const products = await db.product.findMany({ select: { photos: true, online: true } })
+    expect(products.length).toBeGreaterThan(3)
+    for (const product of products) expect(product.photos.length).toBeGreaterThan(0)
+  })
+
+  it('remet à neuf sans accumuler de fichiers', async () => {
+    await seed('boutique')
+    const first = await snapshot()
+    await db.contactMessage.create({
+      data: { name: 'Visiteur', email: 'v@example.com', message: 'Bonjour' },
+    })
+    await documents.createDocument({ type: 'PAGE', title: 'Page d’un visiteur' })
+    await seed('boutique')
+    expect(await snapshot()).toEqual(first)
+    expect(await db.contactMessage.count()).toBe(0)
+  })
+
+  it('garde l’e-mail du site, qui reçoit les messages', async () => {
+    await saveSettings({ name: 'Test', business: { email: 'patron@example.com' } })
+    await seed('macon')
+    expect((await getSettings()).business.email).toBe('patron@example.com')
+  })
+
+  it('ne remplace jamais un vrai site', async () => {
+    await documents.createDocument({ type: 'PAGE', title: 'Mon travail' })
+    await expect(seed('macon')).rejects.toThrow('pas une démonstration')
+    expect(await db.document.count()).toBe(1)
+  })
+})

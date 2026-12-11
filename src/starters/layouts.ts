@@ -112,7 +112,8 @@ export const LAYOUTS: Record<Layout, LayoutInfo> = {
   },
 }
 
-const link = (label: string, id: string) => ({ label, href: `doc:${id}` })
+/** Bouton vers une page, par identifiant. */
+export const link = (label: string, id: string) => ({ label, href: `doc:${id}` })
 
 export function homeBlocks(trade: Trade, links: Links): Block[] {
   const layout = LAYOUTS[trade.layout]
@@ -245,7 +246,8 @@ export const legalBlocks = (): Block[] => [
   }),
 ]
 
-function section(title: string, ...paragraphs: string[]) {
+/** Intertitre suivi de paragraphes, pour un bloc de texte. */
+export function section(title: string, ...paragraphs: string[]) {
   return [
     {
       type: 'heading' as const,

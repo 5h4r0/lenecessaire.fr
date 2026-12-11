@@ -12,6 +12,8 @@ CMS Next.js pour TPE et auto-entrepreneurs. Périmètre et décisions :
 - `src/server/` : base, droits, publication, médias.
 - `src/starters/` : métiers et mises en page de départ.
 - `src/import/` : import WordPress.
+- `src/demo/` : faux clients des démonstrations (`pnpm demo:seed`), photos dans
+  `demo/photos/`.
 - `src/app/(site)` : site public. `src/app/manage` : back-office.
 
 ## Règles
