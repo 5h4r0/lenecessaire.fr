@@ -1,0 +1,55 @@
+# Surveillance du VPS, depuis l'extérieur : si la machine tombe, elle ne peut
+# pas prévenir elle-même. Un échec envoie un e-mail de GitHub (notifications
+# des Actions activées sur le compte). Rien de secret ici : de simples requêtes.
+name: Surveillance
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sites en ligne
+        run: |
+          fail=0
+          for url in https://sharo.fr/ \
+                     https://demo-macon.lenecessaire.fr/ \
+                     https://demo-boutique.lenecessaire.fr/ \
+                     https://demo-boutique.lenecessaire.fr/boutique; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
+              --retry 3 --retry-delay 20 --retry-all-errors \
+              -A 'Mozilla/5.0 (surveillance)' "$url" || true)
+            echo "$code $url"
+            [ "$code" = 200 ] || fail=1
+          done
+          exit $fail
+
+      - name: Certificats valables encore 14 jours
+        run: |
+          fail=0
+          for host in sharo.fr lenecessaire.fr demo-macon.lenecessaire.fr demo-boutique.lenecessaire.fr; do
+            end=$(echo | openssl s_client -connect "$host:443" -servername "$host" 2>/dev/null \
+              | openssl x509 -noout -enddate | cut -d= -f2)
+            days=$(( ($(date -d "$end" +%s) - $(date +%s)) / 86400 ))
+            echo "$host : $days jours"
+            [ "$days" -ge 14 ] || fail=1
+          done
+          exit $fail
+
+      - name: Sauvegarde et remise à zéro de moins d'un jour
+        run: |
+          fail=0
+          for task in backup reset; do
+            stamp=$(curl -sf --max-time 20 -A 'Mozilla/5.0 (surveillance)' \
+              "https://lenecessaire.fr/status/$task.txt" || echo '1970-01-01T00:00:00Z')
+            hours=$(( ($(date +%s) - $(date -d "$stamp" +%s)) / 3600 ))
+            echo "$task : il y a $hours h ($stamp)"
+            [ "$hours" -lt 26 ] || fail=1
+          done
+          exit $fail

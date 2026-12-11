@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "next dev -p 3100 -H 127.0.0.1",
-    "build": "next build",
+    "build": "next build && pnpm build:seed",
+    "build:seed": "esbuild scripts/demo-seed.ts --bundle --platform=node --format=esm --target=node22 --conditions=react-server --external:sharp --external:pg --external:pg-native --log-level=warning --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=.next/standalone/demo-seed.mjs",
     "start": "cp -r .next/static .next/standalone/.next/ && HOSTNAME=127.0.0.1 PORT=3100 node --env-file=.env .next/standalone/server.js",
     "type-check": "tsc --noEmit",
     "check": "biome check . --diagnostic-level=error",
@@ -56,6 +57,7 @@
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "0.28.2",
     "prisma": "7.10.1",
     "tsx": "^4",
     "typescript": "^6.0.3",

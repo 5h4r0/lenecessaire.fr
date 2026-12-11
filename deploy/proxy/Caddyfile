@@ -26,8 +26,15 @@ sharo.fr {
 
 # En attendant un site de présentation, le domaine mène à la démonstration.
 # `route` garde l'ordre écrit : sans lui, Caddy redirigerait avant de refuser les robots.
+# /status/ publie l'heure de la dernière sauvegarde et de la dernière remise à
+# zéro des démos (rien d'autre) : la surveillance GitHub vérifie qu'elles datent
+# de moins d'un jour.
 lenecessaire.fr, www.lenecessaire.fr {
 	route {
+		handle_path /status/* {
+			root * /srv/status
+			file_server
+		}
 		import no_robots
 		redir https://demo-macon.lenecessaire.fr/ 302
 	}

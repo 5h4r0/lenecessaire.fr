@@ -62,10 +62,19 @@ Les deux démonstrations tournent sur le VPS, fermées aux robots, et
 `lenecessaire.fr` redirige vers la maçonnerie. L'en-tête `x-real-ip` est fixé
 par le proxy. L'image se construit sur le poste, sans `.env`.
 
-Reste pour le sprint 8 : la CI qui construit l'image, les sauvegardes externes,
-les alertes, la remise à neuf des démos chaque nuit, une connexion de démo à
-droits limités, les clés Stripe de test pour payer en ligne, la migration de la
-base outillée dans l'image, et kadath.fr.
+Ajouté le même soir :
+- sauvegarde chiffrée chaque nuit vers IONOS, avec une clé qui ne peut
+  qu'ajouter des fichiers ; la base de sharo.fr est incluse ;
+- remise à neuf des démos chaque nuit, avec la commande compilée dans l'image ;
+- compte de visite affiché sur la page de connexion, avec le niveau d'accès
+  `STAFF` (`src/core/access.ts`) qui le tient à l'écart des messages et des
+  commandes ;
+- surveillance horaire par GitHub Actions : sites, certificats et fraîcheur des
+  tâches nocturnes.
+
+Reste pour le sprint 8 : la CI qui construit l'image, les clés Stripe de test
+pour payer en ligne, la migration de la base outillée dans l'image, et
+kadath.fr.
 
 ### Sprint 7 bis : décisions du 11/12/2026
 
@@ -73,8 +82,7 @@ base outillée dans l'image, et kadath.fr.
 CC0 avec leurs sources, deux tailles d'image (640 et 1600 px), mention
 « Exemple » sur les avis d'une démo. Les deux démos sont remplies. Reste pour
 le sprint 8 : la remise à neuf chaque nuit et la connexion de démo à droits
-limités. L'image Docker n'aura ni `tsx` ni les scripts : prévoir de lancer le
-remplissage depuis l'image (commande compilée ou action du back-office).
+limités (faites le 11/12/2026 au soir, par une commande compilée dans l'image).
 
 - **Deux façons de remplir la même application.** Version client : le métier
   pose la structure et des `[À compléter : …]`, sans aucun fait inventé (l'état

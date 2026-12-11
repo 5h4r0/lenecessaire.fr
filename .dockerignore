@@ -2,6 +2,7 @@
 *
 !.next/standalone
 !.next/static
+!demo/photos
 # Next.js copie .env et les médias locaux dans standalone : jamais dans l'image.
 .next/standalone/.env*
 .next/standalone/data

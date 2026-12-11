@@ -6,6 +6,8 @@ WORKDIR /app
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 DATA_DIR=/data
 COPY --chown=node:node .next/standalone ./
 COPY --chown=node:node .next/static ./.next/static
+# Remplissage des démonstrations, lancé chaque nuit par deploy/vps/bin/reset-demos.sh.
+COPY --chown=node:node demo/photos ./demo/photos
 # Le volume des médias hérite de ce propriétaire à sa création.
 RUN mkdir /data && chown node:node /data
 USER node

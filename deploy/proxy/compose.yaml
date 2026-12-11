@@ -11,6 +11,8 @@ services:
       - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Écrit par les tâches nocturnes de ~/lenecessaire/bin (heures de réussite).
+      - ./status:/srv/status:ro
       - data:/data
       - config:/config
     networks:
