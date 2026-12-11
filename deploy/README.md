@@ -152,8 +152,9 @@ curl -sL -o /dev/null -w '%{http_code}\n' -A 'Mozilla/5.0' https://sharo.fr/
 2. Annuler le commit « sharo.fr passe derrière le proxy commun Caddy » du dépôt
    z0mbiez0ne, puis pousser : la CI redéploie nginx sur les ports 80 et 443.
 
-Attention : le certificat certbot de sharo.fr a besoin d'être renouvelé à
-la main d'ici le 09/03/2027.
+Attention : le certificat certbot de sharo.fr a été supprimé le 11/12/2026.
+Revenir à nginx demande donc d'en obtenir un nouveau avec `certbot certonly`
+(voir `DEPLOY.md` de z0mbiez0ne).
 
 ## Mises à jour du système
 
