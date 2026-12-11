@@ -4,7 +4,7 @@ import { cache } from 'react'
 import { addToCartAction } from '@/app/(shop)/actions'
 import { Picture } from '@/blocks/views'
 import { ShopShell } from '@/components/shop/shop-shell'
-import { imageUrl } from '@/core/media'
+import { imageUrl, LARGE_IMAGE } from '@/core/media'
 import { formatPrice, MAX_QUANTITY } from '@/core/shop'
 import { siteUrl } from '@/lib/request'
 import { openShop } from '@/lib/shop'
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: product.name,
     description: product.description.slice(0, 300) || undefined,
     alternates: { canonical: `/boutique/${product.slug}` },
-    openGraph: { title: product.name, images: photo ? [imageUrl(photo, 1440)] : undefined },
+    openGraph: { title: product.name, images: photo ? [imageUrl(photo, LARGE_IMAGE)] : undefined },
   }
 }
 
@@ -43,7 +43,7 @@ export default async function ProductPage({ params }: Props) {
     '@type': 'Product',
     name: product.name,
     description: product.description || undefined,
-    image: product.photos.map((id) => siteUrl() + imageUrl(id, 1440)),
+    image: product.photos.map((id) => siteUrl() + imageUrl(id, LARGE_IMAGE)),
     offers: {
       '@type': 'Offer',
       price: (product.priceCents / 100).toFixed(2),

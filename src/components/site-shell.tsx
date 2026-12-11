@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { RenderContext } from '@/blocks/context'
 import { LABELS } from '@/blocks/labels'
 import { resolveHref } from '@/blocks/links'
-import { imageUrl } from '@/core/media'
+import { imageUrl, SMALL_IMAGE } from '@/core/media'
 import { documentPath } from '@/core/paths'
 import { isShopOpen } from '@/core/shop'
 
@@ -74,7 +74,7 @@ export function SiteShell({ ctx, alternates, current, children }: Props) {
         <div className="wrap">
           <a className="brand" href={home}>
             {logo ? (
-              <img src={imageUrl(logo.id, 320)} alt={settings.name} height={48} />
+              <img src={imageUrl(logo.id, SMALL_IMAGE)} alt={settings.name} height={48} />
             ) : (
               settings.name
             )}

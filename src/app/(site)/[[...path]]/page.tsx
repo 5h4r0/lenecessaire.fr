@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { cache } from 'react'
 import { BlockView, formatDate } from '@/blocks/views'
 import { SiteShell } from '@/components/site-shell'
-import { imageUrl } from '@/core/media'
+import { imageUrl, LARGE_IMAGE } from '@/core/media'
 import { plainText } from '@/core/rich-text'
 import type { Locale, SiteSettingsData } from '@/core/settings'
 import { siteUrl } from '@/lib/request'
@@ -71,7 +71,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: doc.path,
       siteName: settings.name,
       locale: doc.locale,
-      images: image ? [imageUrl(image, 1440)] : undefined,
+      images: image ? [imageUrl(image, LARGE_IMAGE)] : undefined,
     },
   }
 }

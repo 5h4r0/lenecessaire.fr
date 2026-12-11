@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { parseEmbed } from '@/core/links'
-import { fileSize, imageSrcSet, imageUrl, mediaUrl } from '@/core/media'
+import { fileSize, imageSrcSet, imageUrl, LARGE_IMAGE, mediaUrl, SMALL_IMAGE } from '@/core/media'
 import { plainText } from '@/core/rich-text'
 import { activePeriod, type Week } from '@/core/settings'
 import type { RenderContext } from './context'
@@ -27,7 +27,7 @@ export function Picture({
   if (!media) return null
   return (
     <img
-      src={imageUrl(media.id, 960)}
+      src={imageUrl(media.id, SMALL_IMAGE)}
       srcSet={imageSrcSet(media)}
       sizes={sizes}
       width={media.width ?? undefined}
@@ -119,7 +119,7 @@ function Gallery({ block, ctx }: ViewProps<'gallery'>) {
       {block.images.length === 0 && <Hint ctx={ctx}>Ajoute des photos.</Hint>}
       <div className="gallery">
         {block.images.map((id) => (
-          <a key={id} href={imageUrl(id, 2200)}>
+          <a key={id} href={imageUrl(id, LARGE_IMAGE)}>
             <Picture id={id} ctx={ctx} sizes="(min-width: 800px) 33vw, 50vw" />
           </a>
         ))}

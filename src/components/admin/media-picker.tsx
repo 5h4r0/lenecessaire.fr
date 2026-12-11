@@ -4,7 +4,7 @@ import { FileText, Film, Music, Upload } from 'lucide-react'
 import { type ChangeEvent, useEffect, useState } from 'react'
 import { listMediaAction } from '@/app/manage/actions'
 import type { MediaAccept } from '@/blocks/registry'
-import { fileSize, imageUrl, type MediaInfo } from '@/core/media'
+import { fileSize, imageUrl, type MediaInfo, SMALL_IMAGE } from '@/core/media'
 import { Dialog } from './dialog'
 import { uploadFile } from './upload'
 
@@ -19,7 +19,7 @@ const ICONS = { AUDIO: Music, VIDEO: Film, PDF: FileText }
 
 export function MediaThumb({ media }: { media: MediaInfo }) {
   if (media.kind === 'IMAGE')
-    return <img src={imageUrl(media.id, 320)} alt={media.alt} loading="lazy" />
+    return <img src={imageUrl(media.id, SMALL_IMAGE)} alt={media.alt} loading="lazy" />
   const Icon = ICONS[media.kind]
   return (
     <span className="thumb-icon">

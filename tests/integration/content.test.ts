@@ -129,7 +129,15 @@ describe('médias', () => {
     expect(media.height).toBeGreaterThan(media.width as number)
     expect((await openMedia(media.id, '640.webp'))?.mime).toBe('image/webp')
     expect(await openMedia(media.id, '641.webp')).toBeNull()
+    expect(await openMedia(media.id, '320.webp')).toBeNull()
     expect(await openMedia(media.id, '../../../../.env')).toBeNull()
+  })
+
+  it('garde deux tailles, la grande étant l’original', async () => {
+    const media = await storeMedia(await photo(), 'a.jpg')
+    expect(Math.max(media.width as number, media.height as number)).toBe(1600)
+    expect((await openMedia(media.id, '1600.webp'))?.path).toMatch(/original\.webp$/)
+    expect((await openMedia(media.id, '640.webp'))?.path).toMatch(/640\.webp$/)
   })
 
   it('refuse de supprimer un fichier utilisé', async () => {

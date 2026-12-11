@@ -1,5 +1,11 @@
-/** Largeurs servies : une liste fermée, sinon n'importe qui remplirait le disque. */
-export const IMAGE_WIDTHS = [320, 640, 960, 1440, 2200] as const
+/**
+ * Deux tailles d'image, une petite et une grande : une liste fermée, sinon
+ * n'importe qui remplirait le disque. La grande est l'original, plafonné à
+ * l'envoi ; elle suffit à un téléphone à écran dense en pleine largeur.
+ */
+export const SMALL_IMAGE = 640
+export const LARGE_IMAGE = 1600
+export const IMAGE_WIDTHS = [SMALL_IMAGE, LARGE_IMAGE] as const
 
 export type MediaInfo = {
   id: string
@@ -19,7 +25,7 @@ export const mediaUrl = (media: Pick<MediaInfo, 'id' | 'ext'>): string =>
 export const imageUrl = (id: string, width: number): string => `/media/${id}/${width}.webp`
 
 export function imageSrcSet(media: MediaInfo): string {
-  const natural = media.width ?? 2200
+  const natural = media.width ?? LARGE_IMAGE
   const widths = IMAGE_WIDTHS.filter((width) => width < natural)
   const next = IMAGE_WIDTHS.find((width) => width >= natural)
   return [...widths, ...(next ? [next] : [])]

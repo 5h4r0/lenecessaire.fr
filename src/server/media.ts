@@ -3,7 +3,7 @@ import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 import { UserError } from '@/core/errors'
-import { IMAGE_WIDTHS, type MediaInfo } from '@/core/media'
+import { IMAGE_WIDTHS, LARGE_IMAGE, type MediaInfo } from '@/core/media'
 import { db } from './db'
 
 // Une image à la fois, sans cache : la mémoire du serveur est comptée.
@@ -73,8 +73,13 @@ export async function storeMedia(bytes: Buffer, fileName: string, alt = ''): Pro
       // position GPS, ne sont pas conservées.
       const output = await sharp(bytes, { limitInputPixels: MAX_PIXELS })
         .autoOrient()
-        .resize({ width: 2560, height: 2560, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 84 })
+        .resize({
+          width: LARGE_IMAGE,
+          height: LARGE_IMAGE,
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .webp({ quality: 80 })
         .toBuffer({ resolveWithObject: true })
       content = output.data
       size = { width: output.info.width, height: output.info.height }
@@ -158,6 +163,11 @@ export async function openMedia(id: string, file: string): Promise<MediaFile | n
 
   const width = Number(/^(\d+)\.webp$/.exec(file)?.[1])
   if (media.kind !== 'IMAGE' || !IMAGE_WIDTHS.some((allowed) => allowed === width)) return null
+
+  // La grande taille est l'original, sauf pour une image envoyée avant le
+  // plafond actuel : on n'enregistre pas deux fois le même fichier.
+  if (width >= (media.width ?? 0))
+    return { path: original, mime: media.mime, size: (await stat(original)).size, name: media.name }
 
   const target = path.join(root(), id, `${width}.webp`)
   const exists = await stat(target).catch(() => null)
