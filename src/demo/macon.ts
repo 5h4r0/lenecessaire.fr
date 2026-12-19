@@ -8,14 +8,22 @@ const day = [
   { from: '13:30', to: '18:00' },
 ]
 
-/** Artisan du bâtiment : site vitrine, sans boutique. Tout est fictif. */
+/** Une photo par étape : échange, visite, devis, travaux. */
+const STEP_PHOTOS = ['trousse', 'niveau', 'plans', 'mortier'] as const
+
+/** Artisan du bâtiment : style Plan, avec un petit comptoir de matériaux. Tout est fictif. */
 export const MACON = defineDemo({
   id: 'macon',
   trade: 'macon',
   name: 'Martel Maçonnerie',
   tagline: 'On construit pour vous. Aussi, on détruit, parfois, avant.',
   photos: {
-    hero: 'Outils de maçon, gants et briques posés sur un plancher',
+    hero: 'Maçon casqué, plans à la main, devant une maison en construction',
+    trousse: 'Outils de maçon, gants et briques posés sur un plancher',
+    villa: 'Maison contemporaine avec terrasse et muret en béton clair',
+    briques: 'Mur de briques anciennes aux teintes variées',
+    buse: 'Buses en béton brut',
+    niveau: 'Deux mains posent un niveau à bulle sur une dalle',
     'gros-oeuvre': 'Mur en parpaings monté sous un bardage en bois',
     chantier: 'Grue et échafaudage sur un chantier',
     extension: 'Maison contemporaine en béton et bardage bois',
@@ -75,6 +83,17 @@ export const MACON = defineDemo({
       text: 'Toujours joignables, et de bons conseils pour la terrasse. On les rappellera pour le garage.',
     },
   ],
+  theme: {
+    style: 'blueprint',
+    primary: '#3f5140',
+    accent: '#b5522b',
+    background: '#f6f5f0',
+    text: '#161614',
+    headingFont: 'grotesk',
+    bodyFont: 'grotesk',
+    radius: 8,
+  },
+  shop: { enabled: true, pickup: true, shipping: false },
   services: [
     {
       title: 'Construction et gros œuvre',
@@ -117,12 +136,12 @@ export const MACON = defineDemo({
     {
       title: 'Extension de 25 m² en parpaings et bois',
       excerpt: 'Une pièce de vie ouverte sur le jardin, raccordée à une maison des années 1980.',
-      cover: 'chantier',
+      cover: 'villa',
       body: [
         'Les propriétaires voulaient un séjour plus grand, ouvert sur le jardin. Nous avons coulé les fondations, monté les murs en parpaings et posé la dalle, avant l’intervention du charpentier.',
         'Durée du chantier : six semaines, dont deux de séchage.',
       ],
-      images: ['extension', 'gros-oeuvre'],
+      images: ['extension', 'chantier', 'gros-oeuvre'],
     },
     {
       title: 'Mur de pierre repris à l’identique',
@@ -143,7 +162,57 @@ export const MACON = defineDemo({
       images: ['terrasse'],
     },
   ],
-  products: [],
+  products: [
+    {
+      name: 'Briques anciennes triées, lot de 50',
+      category: 'Matériaux',
+      priceCents: 6500,
+      stock: 14,
+      description:
+        'Briques pleines récupérées sur nos chantiers, nettoyées et triées à la main. Les teintes varient d’un lot à l’autre.\n\nÀ retirer au dépôt.',
+      photos: ['briques'],
+    },
+    {
+      name: 'Moellons de pierre, le m²',
+      category: 'Matériaux',
+      priceCents: 4800,
+      stock: 30,
+      description: 'Pierres à bâtir pour mur ou muret, en épaisseurs de 15 à 25 cm.',
+      photos: ['pierre'],
+    },
+    {
+      name: 'Pavés de récupération, le m²',
+      category: 'Matériaux',
+      priceCents: 5400,
+      stock: 22,
+      description: 'Pavés anciens pour une allée ou une bordure. Faces usées, bords francs.',
+      photos: ['moellons'],
+    },
+    {
+      name: 'Buse en béton, diamètre 80 cm',
+      category: 'Matériaux',
+      priceCents: 7200,
+      stock: 5,
+      description: 'Élément en béton brut pour un puisard ou une grande jardinière.',
+      photos: ['buse'],
+    },
+    {
+      name: 'Niveau à bulle de maçon, 80 cm',
+      category: 'Outillage',
+      priceCents: 3900,
+      stock: 9,
+      description: 'Le modèle que nous utilisons tous les jours : corps en aluminium, deux fioles.',
+      photos: ['niveau'],
+    },
+    {
+      name: 'Trousse du petit maçon',
+      category: 'Outillage',
+      priceCents: 8900,
+      stock: 3,
+      description: 'Massette, ciseau de briqueteur et gants en cuir pour les reprises à la maison.',
+      photos: ['trousse'],
+    },
+  ],
   pages: ({ pages, photo }) => {
     const { action, ending, steps, services } = LAYOUTS.works
     const quote = link(action, pages.contact)
@@ -151,31 +220,46 @@ export const MACON = defineDemo({
       home: [
         createBlock('hero', {
           eyebrow: 'Maçon à Villebourg et dans un rayon de 30 km',
-          title: 'Construire, agrandir, rénover.',
+          title: 'Construire. Agrandir. Rénover.',
           text: 'Gros œuvre, extensions, rénovation de murs anciens et aménagements extérieurs, pour les particuliers et les petits professionnels.',
           image: photo('hero'),
           layout: 'split',
           facts: [
-            { value: '2004', label: 'Année de création' },
-            { value: '3', label: 'Compagnons' },
-            { value: '30 km', label: 'Autour de Villebourg' },
+            { value: '30 km', label: 'autour de Villebourg' },
+            { value: '2004', label: 'première pierre' },
+            { value: '3', label: 'compagnons' },
           ],
-          primary: quote,
+          primary: link('Estimer un projet', pages.contact),
           secondary: link(services, pages.services),
         }),
-        createBlock('collection', { title: services, source: 'SERVICE', limit: 6 }),
+        createBlock('collection', { title: 'Les expertises', source: 'SERVICE', limit: 4 }),
+        createBlock('products', {
+          title: 'Le comptoir des matériaux',
+          background: 'soft',
+          width: 'half',
+        }),
+        createBlock('collection', {
+          title: 'Derniers chantiers',
+          source: 'PROJECT',
+          limit: 3,
+          width: 'half',
+        }),
         createBlock('steps', {
           title: 'Comment se passe un chantier',
-          background: 'soft',
-          items: steps.map(([title, text]) => ({ title, text })),
+          width: 'half',
+          items: steps.map(([title, text], index) => ({
+            title,
+            text,
+            image: photo(STEP_PHOTOS[index] ?? 'outils'),
+          })),
         }),
-        createBlock('collection', { title: 'Réalisations récentes', source: 'PROJECT', limit: 3 }),
-        createBlock('reviews', { title: 'Ils nous ont confié leur chantier' }),
         createBlock('cta', {
           title: ending,
-          text: 'Décrivez-nous votre projet : nous vous rappelons sous deux jours ouvrés.',
-          primary: quote,
+          text: 'Décrivez-nous votre projet : nous vous répondons sous deux jours ouvrés.',
+          primary: link('Demander une estimation', pages.contact),
+          form: true,
           background: 'strong',
+          width: 'half',
         }),
       ],
       services: [
@@ -215,6 +299,7 @@ export const MACON = defineDemo({
           size: 'wide',
         }),
         createBlock('team', { title: 'L’équipe' }),
+        createBlock('reviews', { title: 'Ils nous ont confié leur chantier' }),
         createBlock('cta', {
           title: 'Faisons connaissance',
           primary: link('Nous écrire', pages.contact),
@@ -236,7 +321,7 @@ export const MACON = defineDemo({
             content: [
               ...section(
                 'Site de démonstration',
-                'Ce site montre le CMS Le Nécessaire. L’entreprise, les personnes, les avis, les réalisations et les coordonnées sont fictifs. Les photos sont libres de droits (StockSnap, licence CC0).',
+                'Ce site montre le CMS Le Nécessaire. L’entreprise, les personnes, les avis, les réalisations et les coordonnées sont fictifs, et aucun paiement réel n’est possible. Les photos sont libres de droits (StockSnap, licence CC0).',
               ),
               ...section(
                 'Éditeur du site',
@@ -244,11 +329,11 @@ export const MACON = defineDemo({
               ),
               ...section(
                 'Données personnelles',
-                'Les messages envoyés par le formulaire servent uniquement à répondre à votre demande et sont effacés à chaque remise à neuf de la démonstration.',
+                'Les messages envoyés par le formulaire servent uniquement à répondre à votre demande. Messages et commandes d’essai sont effacés à chaque remise à neuf de la démonstration.',
               ),
               ...section(
                 'Cookies',
-                'Ce site ne dépose aucun cookie de mesure d’audience ni de publicité.',
+                'Ce site ne dépose que les cookies du panier et du suivi de commande, aucun de mesure d’audience ni de publicité.',
               ),
             ],
           },

@@ -9,7 +9,9 @@ import { createPasswordReset, login, userFromToken } from '@/server/auth'
 import { db } from '@/server/db'
 import { seedDemo } from '@/server/demo'
 import * as documents from '@/server/documents'
+import { buildContext } from '@/server/render-context'
 import { getSettings, saveSettings } from '@/server/settings'
+import { applyStarter } from '@/server/starter'
 import { resetDatabase } from '../reset'
 
 const seed = (id: string) => {
@@ -84,14 +86,27 @@ describe('démonstrations', () => {
     expect(await db.document.count()).toBe(1)
   })
 
-  it('donne le style Artisan aux métiers du bâtiment, avec des chiffres clés', async () => {
-    await seed('macon')
+  it('donne le style Artisan aux métiers du bâtiment', async () => {
+    await applyStarter({ trade: 'macon', name: 'Test', demo: true, authorId: null })
     expect((await getSettings()).theme.style).toBe('artisan')
+    await seed('boutique')
+    expect((await getSettings()).theme.style).toBe('simple')
+  })
+
+  it('ouvre le comptoir du maçon et montre ses produits à l’accueil, en français seulement', async () => {
+    await seed('macon')
+    const settings = await getSettings()
+    expect(settings.theme.style).toBe('blueprint')
     const home = (await documents.listPublicDocuments()).find((page) => page.isHome)
     const hero = home?.content.blocks.find((block) => block.type === 'hero')
     expect(hero?.type === 'hero' && hero.facts.length).toBe(3)
-    await seed('boutique')
-    expect((await getSettings()).theme.style).toBe('simple')
+
+    const { products, media } = await buildContext('fr', settings, home?.content)
+    expect(products).toHaveLength(6)
+    for (const product of products) expect(media[product.photo ?? '']).toBeDefined()
+    expect((await buildContext('en', settings, null)).products).toEqual([])
+    const closed = { ...settings, shop: { ...settings.shop, enabled: false } }
+    expect((await buildContext('fr', closed, null)).products).toEqual([])
   })
 
   it('ouvre un compte de visite partagé, que les erreurs des autres ne bloquent pas', async () => {

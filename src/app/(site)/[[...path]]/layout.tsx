@@ -3,6 +3,7 @@ import { parsePath } from '@/core/paths'
 import { siteClass, themeVariables } from '@/core/theme'
 import { getSettings } from '@/server/settings'
 import '@/styles/site.css'
+import '@/styles/blueprint.css'
 
 type Props = { children: ReactNode; params: Promise<{ path?: string[] }> }
 

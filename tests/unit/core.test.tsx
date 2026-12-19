@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { RenderContext } from '@/blocks/context'
 import { BLOCK_TYPES, createBlock } from '@/blocks/registry'
-import { BlockView } from '@/blocks/views'
+import { BlockView, pairBlocks } from '@/blocks/views'
 import { canAccess } from '@/core/access'
 import { hasLeadingZeroBits } from '@/core/challenge'
 import { isDemoAccount } from '@/core/demo-account'
@@ -22,6 +22,7 @@ const ctx: RenderContext = {
   media: {},
   links: {},
   items: [],
+  products: [],
   editing: false,
 }
 
@@ -103,6 +104,25 @@ describe('blocs', () => {
     const href = 'doc:00000000-0000-4000-8000-000000000000'
     const block = createBlock('cta', { title: 'T', primary: { label: 'Aller', href } })
     expect(renderToStaticMarkup(<BlockView block={block} ctx={ctx} />)).not.toContain('Aller')
+  })
+})
+
+describe('blocs côte à côte', () => {
+  const half = (values = {}) => createBlock('cta', { width: 'half', ...values })
+  const sides = (blocks: ReturnType<typeof half>[], context = ctx) => {
+    const pairs = pairBlocks(blocks, context)
+    return blocks.map((block) => pairs.get(block.id))
+  }
+  it('place les demi-largeurs deux par deux, sans laisser de moitié vide', () => {
+    expect(sides([half(), half(), half()])).toEqual(['left', 'right', undefined])
+    expect(sides([half(), createBlock('cta'), half()])).toEqual([undefined, undefined, undefined])
+  })
+  it('ignore un bloc masqué ou vide', () => {
+    const hidden = half({ hidden: true })
+    const empty = createBlock('products', { width: 'half' })
+    expect(sides([half(), hidden, half()])).toEqual(['left', undefined, 'right'])
+    expect(sides([empty, half()])).toEqual([undefined, undefined])
+    expect(sides([empty, half()], { ...ctx, editing: true })).toEqual(['left', 'right'])
   })
 })
 

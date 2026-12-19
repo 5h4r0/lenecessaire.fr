@@ -4,6 +4,7 @@
  */
 export const FONT_KEYS = [
   'system',
+  'grotesk',
   'humanist',
   'geometric',
   'serif',
@@ -15,6 +16,11 @@ export type FontKey = (typeof FONT_KEYS)[number]
 
 export const FONTS: Record<FontKey, { label: string; stack: string }> = {
   system: { label: 'Moderne', stack: 'system-ui, sans-serif' },
+  // Helvetica sur macOS et iOS, Arial sur Windows, Roboto sur Android.
+  grotesk: {
+    label: 'Neutre',
+    stack: "Inter, 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', Roboto, sans-serif",
+  },
   humanist: {
     label: 'Chaleureuse',
     stack: "Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', source-sans-pro, sans-serif",
@@ -47,10 +53,15 @@ export const FONTS: Record<FontKey, { label: string; stack: string }> = {
 /**
  * Style d'ensemble du site. `artisan` : titres en capitales, chiffres clés,
  * étapes numérotées, bouton d'action dans le menu, pied de page foncé.
+ * `blueprint` : plan d'architecte, avec cotes, sections numérotées et béton.
  */
-export const STYLE_KEYS = ['simple', 'artisan'] as const
+export const STYLE_KEYS = ['simple', 'artisan', 'blueprint'] as const
 export type StyleKey = (typeof STYLE_KEYS)[number]
-export const STYLES: Record<StyleKey, string> = { simple: 'Sobre', artisan: 'Artisan' }
+export const STYLES: Record<StyleKey, string> = {
+  simple: 'Sobre',
+  artisan: 'Artisan',
+  blueprint: 'Plan',
+}
 
 /** Classes du `<body>` d'un site public. */
 export const siteClass = (theme: { style: StyleKey }) => `site site-${theme.style}`

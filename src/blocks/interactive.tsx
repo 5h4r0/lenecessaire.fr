@@ -80,7 +80,16 @@ async function solveChallenge(): Promise<{ challenge: string; answer: number }> 
     if (await solves(challenge, answer, DIFFICULTY_BITS)) return { challenge, answer }
 }
 
-export function ContactForm({ labels, disabled }: { labels: Labels; disabled: boolean }) {
+type ContactFormProps = {
+  labels: Labels
+  disabled: boolean
+  /** Sans téléphone et sur peu de hauteur, pour un appel à l'action. */
+  short?: boolean
+  /** Texte du bouton d'envoi, s'il diffère de « Envoyer ». */
+  submit?: string
+}
+
+export function ContactForm({ labels, disabled, short = false, submit: action }: ContactFormProps) {
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [error, setError] = useState('')
 
@@ -116,17 +125,19 @@ export function ContactForm({ labels, disabled }: { labels: Labels; disabled: bo
         {labels.email}
         <input name="email" type="email" autoComplete="email" required maxLength={200} />
       </label>
-      <label>
-        {labels.phone}
-        <input name="phone" type="tel" autoComplete="tel" maxLength={40} />
-      </label>
+      {!short && (
+        <label>
+          {labels.phone}
+          <input name="phone" type="tel" autoComplete="tel" maxLength={40} />
+        </label>
+      )}
       <label className="form-trap" aria-hidden="true">
         Website
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
       <label className="form-wide">
         {labels.message}
-        <textarea name="message" rows={5} required minLength={5} maxLength={5000} />
+        <textarea name="message" rows={short ? 2 : 5} required minLength={5} maxLength={5000} />
       </label>
       {error && (
         <p className="form-error form-wide" role="alert">
@@ -135,7 +146,7 @@ export function ContactForm({ labels, disabled }: { labels: Labels; disabled: bo
       )}
       <div className="form-wide">
         <button type="submit" className="btn" disabled={state === 'sending'}>
-          {state === 'sending' ? labels.sending : labels.send}
+          {state === 'sending' ? labels.sending : action || labels.send}
         </button>
         <small>{labels.privacy}</small>
       </div>

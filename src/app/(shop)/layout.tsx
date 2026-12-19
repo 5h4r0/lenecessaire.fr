@@ -4,6 +4,7 @@ import { siteClass, themeVariables } from '@/core/theme'
 import { siteUrl } from '@/lib/request'
 import { getSettings } from '@/server/settings'
 import '@/styles/site.css'
+import '@/styles/blueprint.css'
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings()

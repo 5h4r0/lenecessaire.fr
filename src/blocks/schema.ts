@@ -10,7 +10,10 @@ const button = z
   .default({ label: '', href: '' })
 const background = z.enum(['plain', 'soft', 'strong']).default('plain')
 
-const common = { id: z.uuid(), hidden: z.boolean().default(false), background }
+/** Deux blocs « half » qui se suivent se placent côte à côte sur grand écran. */
+const width = z.enum(['full', 'half']).default('full')
+
+const common = { id: z.uuid(), hidden: z.boolean().default(false), background, width }
 const list = <T extends z.ZodType>(item: T, max = 40) => z.array(item).max(max).default([])
 
 export const blockSchema = z.discriminatedUnion('type', [
@@ -57,6 +60,7 @@ export const blockSchema = z.discriminatedUnion('type', [
     text: paragraph,
     primary: button,
     secondary: button,
+    form: z.boolean().default(false),
   }),
   z.object({ ...common, type: z.literal('video'), media: mediaId, caption: line }),
   z.object({ ...common, type: z.literal('audio'), title: line, media: mediaId }),
@@ -85,7 +89,7 @@ export const blockSchema = z.discriminatedUnion('type', [
     ...common,
     type: z.literal('steps'),
     title: line,
-    items: list(z.object({ title: line, text: paragraph }), 12),
+    items: list(z.object({ title: line, text: paragraph, image: mediaId }), 12),
   }),
   z.object({
     ...common,
@@ -116,6 +120,12 @@ export const blockSchema = z.discriminatedUnion('type', [
     title: line,
     source: z.enum(['SERVICE', 'PROJECT', 'POST']).default('SERVICE'),
     limit: z.number().int().min(1).max(60).default(6),
+  }),
+  z.object({
+    ...common,
+    type: z.literal('products'),
+    title: line,
+    limit: z.number().int().min(1).max(24).default(8),
   }),
   z.object({ ...common, type: z.literal('team'), title: line }),
   z.object({ ...common, type: z.literal('reviews'), title: line }),

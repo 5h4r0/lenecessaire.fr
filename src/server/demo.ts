@@ -58,9 +58,12 @@ export async function seedDemo(client: DemoClient, photosDir: string): Promise<v
     return id
   }
 
+  const { theme, shop } = await getSettings()
   await patchSettings({
     name: client.name,
     tagline: client.tagline,
+    theme: { ...theme, ...client.theme },
+    shop: { ...shop, ...client.shop },
     business: { ...client.business, email: settings.business.email, schemaType: trade.schemaType },
     hours: { ...client.hours, periods: [] },
     team: client.team.map((person) => ({

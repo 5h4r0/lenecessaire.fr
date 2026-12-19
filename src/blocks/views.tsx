@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { parseEmbed } from '@/core/links'
 import { fileSize, imageSrcSet, imageUrl, LARGE_IMAGE, mediaUrl, SMALL_IMAGE } from '@/core/media'
 import { plainText } from '@/core/rich-text'
 import { activePeriod, type Week } from '@/core/settings'
+import { formatPrice } from '@/core/shop'
 import type { RenderContext } from './context'
 import { ContactForm, EmbedPlayer, Slider } from './interactive'
 import { LABELS } from './labels'
@@ -71,6 +72,21 @@ function Hint({ ctx, children }: { ctx: RenderContext; children: ReactNode }) {
   return ctx.editing ? <p className="hint">{children}</p> : null
 }
 
+/** Une phrase par élément : le style Plan les décale, les autres les laissent se suivre. */
+function HeroTitle({ children }: { children: string }) {
+  return (
+    <h1>
+      {children.split(/(?<=[.!?])\s+/).map((sentence, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: des phrases peuvent se répéter
+        <Fragment key={index}>
+          {index > 0 && ' '}
+          <span>{sentence}</span>
+        </Fragment>
+      ))}
+    </h1>
+  )
+}
+
 function Hero({ block, ctx }: ViewProps<'hero'>) {
   const hasImage = block.image !== null && ctx.media[block.image] !== undefined
   const layout = hasImage ? block.layout : 'center'
@@ -79,7 +95,7 @@ function Hero({ block, ctx }: ViewProps<'hero'>) {
     <div className={`hero hero-${layout}`}>
       <div className="hero-text">
         {block.eyebrow && <p className="eyebrow">{block.eyebrow}</p>}
-        {block.title && <h1>{block.title}</h1>}
+        {block.title && <HeroTitle>{block.title}</HeroTitle>}
         <Lead>{block.text}</Lead>
         <Buttons items={[block.primary, block.secondary]} ctx={ctx} />
         {facts.length > 0 && (
@@ -177,12 +193,23 @@ function Columns({ block, ctx }: ViewProps<'columns'>) {
 
 function Cta({ block, ctx }: ViewProps<'cta'>) {
   return (
-    <div className="cta">
+    <div className={block.form ? 'cta cta-form' : 'cta'}>
       <div>
         <Title>{block.title}</Title>
         <Lead>{block.text}</Lead>
       </div>
-      <Buttons items={[block.primary, block.secondary]} ctx={ctx} />
+      {block.form && (
+        <ContactForm
+          labels={LABELS[ctx.locale]}
+          disabled={ctx.editing}
+          short
+          submit={block.primary.label}
+        />
+      )}
+      <Buttons
+        items={block.form ? [block.secondary] : [block.primary, block.secondary]}
+        ctx={ctx}
+      />
     </div>
   )
 }
@@ -264,7 +291,7 @@ function Faq({ block }: ViewProps<'faq'>) {
   )
 }
 
-function Steps({ block }: ViewProps<'steps'>) {
+function Steps({ block, ctx }: ViewProps<'steps'>) {
   return (
     <>
       <Title>{block.title}</Title>
@@ -274,6 +301,7 @@ function Steps({ block }: ViewProps<'steps'>) {
           <li key={index}>
             <h3>{item.title}</h3>
             <p>{item.text}</p>
+            <Picture id={item.image} ctx={ctx} sizes="(min-width: 800px) 25vw, 100vw" />
           </li>
         ))}
       </ol>
@@ -351,7 +379,7 @@ function Collection({ block, ctx }: ViewProps<'collection'>) {
   return (
     <>
       <Title>{block.title}</Title>
-      <div className="grid">
+      <div className={`grid grid-${block.source.toLowerCase()}`}>
         {items.map((item) => (
           <article className="card card-link" key={item.id}>
             <Picture id={item.cover} ctx={ctx} sizes="(min-width: 800px) 33vw, 100vw" />
@@ -372,6 +400,34 @@ function Collection({ block, ctx }: ViewProps<'collection'>) {
           </article>
         ))}
       </div>
+    </>
+  )
+}
+
+function Products({ block, ctx }: ViewProps<'products'>) {
+  const products = ctx.products.slice(0, block.limit)
+  if (products.length === 0)
+    return <Hint ctx={ctx}>Aucun produit en vente, ou boutique fermée. Masqué en attendant.</Hint>
+  return (
+    <>
+      <Title>{block.title}</Title>
+      <ul className="rail">
+        <li className="rail-all">
+          <a href="/boutique">Toute la boutique</a>
+        </li>
+        {products.map((product) => (
+          <li className="card card-link" key={product.id}>
+            <Picture id={product.photo} ctx={ctx} sizes="14rem" />
+            <h3>
+              <a href={product.path}>{product.name}</a>
+            </h3>
+            <p className="rail-price">
+              {formatPrice(product.priceCents)}
+              {product.soldOut && ' · Épuisé'}
+            </p>
+          </li>
+        ))}
+      </ul>
     </>
   )
 }
@@ -555,6 +611,7 @@ const VIEWS: { [T in BlockType]: (props: ViewProps<T>) => ReactNode } = {
   cards: Cards,
   offers: Offers,
   collection: Collection,
+  products: Products,
   team: Team,
   reviews: Reviews,
   hours: Hours,
@@ -569,6 +626,7 @@ function isEmpty(block: Block, ctx: RenderContext): boolean {
   if (block.type === 'reviews') return ctx.settings.reviews.length === 0
   if (block.type === 'team') return ctx.settings.team.length === 0
   if (block.type === 'collection') return !ctx.items.some((item) => item.type === block.source)
+  if (block.type === 'products') return ctx.products.length === 0
   if (block.type === 'hours') {
     const { week, note, periods } = ctx.settings.hours
     return !note && periods.length === 0 && week.every((day) => day.length === 0)
@@ -582,11 +640,36 @@ function isEmpty(block: Block, ctx: RenderContext): boolean {
   return false
 }
 
-export function BlockView({ block, ctx }: { block: Block; ctx: RenderContext }) {
-  if ((block.hidden && !ctx.editing) || isEmpty(block, ctx)) return null
+const isVisible = (block: Block, ctx: RenderContext): boolean =>
+  (!block.hidden || ctx.editing) && !isEmpty(block, ctx)
+
+export type Side = 'left' | 'right'
+
+/**
+ * Place les blocs en demi-largeur deux par deux. Un bloc sans voisin visible
+ * reprend toute la largeur : jamais de moitié de page vide.
+ */
+export function pairBlocks(blocks: Block[], ctx: RenderContext): Map<string, Side> {
+  const sides = new Map<string, Side>()
+  const visible = blocks.filter((block) => isVisible(block, ctx))
+  for (let index = 0; index < visible.length - 1; index++) {
+    const [left, right] = [visible[index], visible[index + 1]]
+    if (left?.width !== 'half' || right?.width !== 'half') continue
+    sides.set(left.id, 'left').set(right.id, 'right')
+    index++
+  }
+  return sides
+}
+
+type BlockViewProps = { block: Block; ctx: RenderContext; side?: Side }
+
+export function BlockView({ block, ctx, side }: BlockViewProps) {
+  if (!isVisible(block, ctx)) return null
   const View = VIEWS[block.type] as (props: { block: Block; ctx: RenderContext }) => ReactNode
   return (
-    <section className={`block block-${block.type} bg-${block.background}`}>
+    <section
+      className={`block block-${block.type} bg-${block.background}${side ? ` side side-${side}` : ''}`}
+    >
       <div className="wrap">
         <View block={block} ctx={ctx} />
       </div>

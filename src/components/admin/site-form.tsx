@@ -51,7 +51,7 @@ const THEME: Field[] = [
     kind: 'select',
     name: 'style',
     label: 'Style',
-    hint: 'Artisan : titres en capitales, chiffres clés, étapes numérotées, dernier lien du menu en bouton.',
+    hint: 'Artisan : titres en capitales, chiffres clés, étapes numérotées, dernier lien du menu en bouton. Plan : cotes d’architecte, sections numérotées et béton.',
     options: STYLE_KEYS.map((key) => [key, STYLES[key]]),
   },
   {

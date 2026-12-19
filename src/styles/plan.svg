@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none" stroke="#a3a79b">
+  <title>Plan de maison</title>
+  <g stroke-width="3"><path d="M60 50h170v40M230 130v110H60v-70M60 130V50M230 70h110v150H230M60 150h60M160 150h70M145 50v60"/></g>
+  <g stroke-width="1"><path d="M230 90a40 40 0 0 1-40 40h40M60 170a40 40 0 0 0 40-40H60M120 150a40 40 0 0 1 40-40v40"/><path d="M270 220v-34h40v34M270 208h40M270 197h40M75 200h50v40H75zM250 85h40v30h-40z"/><circle cx="185" cy="200" r="16"/></g>
+  <g stroke-width=".8"><path d="M60 22h280M60 14v16M230 14v16M340 14v16M28 50v190M20 50h16M20 130h16M20 240h16M60 268h170M60 260v16M230 260v16M372 70v150M364 70h16M364 220h16"/><path stroke-dasharray="8 4 2 4" d="M145 4v290M4 150h392"/></g>
+</svg>

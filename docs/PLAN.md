@@ -80,6 +80,15 @@ client, jamais inventés), des étapes numérotées, des titres de section à ga
 le dernier lien du menu en bouton, une bande d'appel en panneau et un pied de
 page foncé. Ni carrousel, ni faux label, ni note inventée.
 
+Style « Plan » ajouté le 18/12/2026 d'après `docs/design#2.jpg`, porté par la démo
+de la maçonnerie (`src/styles/blueprint.css`) : titre décalé, photo entourée de
+cotes (les chiffres clés de l'accroche), sections numérotées, béton et papier.
+Les métiers du bâtiment gardent « Artisan » par défaut. Avec lui, pour tous les
+styles : blocs en demi-largeur côte à côte, bloc « Produits de la boutique »,
+photo par étape, formulaire court dans l'appel à l'action. La démo ouvre un petit
+comptoir de six produits fictifs. Écarts voulus avec la maquette : ni étoiles ni
+logos de certification (inventés), ni cote chiffrée sur la photo.
+
 Reste pour le sprint 8 : la CI qui construit l'image, les clés Stripe de test
 pour payer en ligne, la migration de la base outillée dans l'image, et
 kadath.fr.

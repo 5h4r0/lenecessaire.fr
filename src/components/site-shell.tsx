@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { ShoppingCart } from 'lucide-react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { RenderContext } from '@/blocks/context'
 import { LABELS } from '@/blocks/labels'
 import { resolveHref } from '@/blocks/links'
@@ -45,9 +46,9 @@ export function SiteShell({ ctx, alternates, current, children }: Props) {
   const home = documentPath({ type: 'PAGE', locale, slug: '', isHome: true })
   const { business } = settings
   // La boutique n'existe qu'en français pour le moment.
+  const shopOpen = isShopOpen(settings) && locale === 'fr'
   const shop =
-    isShopOpen(settings) &&
-    locale === 'fr' &&
+    shopOpen &&
     [
       ['Boutique', '/boutique'],
       ['Panier', '/panier'],
@@ -56,6 +57,7 @@ export function SiteShell({ ctx, alternates, current, children }: Props) {
         {label}
       </a>
     ))
+  const blueprint = settings.theme.style === 'blueprint'
   const languages =
     alternates.length > 1 ? (
       <span className="languages">
@@ -86,11 +88,39 @@ export function SiteShell({ ctx, alternates, current, children }: Props) {
             ) : (
               settings.name
             )}
+            {blueprint && !logo && business.city && <small>{business.city}</small>}
           </a>
           <nav className="nav-wide" aria-label={labels.menu}>
-            <Links items={menus.header} ctx={ctx} current={current} action />
-            {shop}
-            {languages}
+            {blueprint ? (
+              <>
+                <span className="nav-links">
+                  <Links items={menus.header.slice(0, -1)} ctx={ctx} current={current} />
+                  {shopOpen && (
+                    <a href="/boutique" aria-current={current === '/boutique' ? 'page' : undefined}>
+                      Boutique
+                    </a>
+                  )}
+                </span>
+                {shopOpen && (
+                  <a
+                    className="nav-cart"
+                    href="/panier"
+                    aria-label="Panier"
+                    aria-current={current === '/panier' ? 'page' : undefined}
+                  >
+                    <ShoppingCart size={18} aria-hidden="true" />
+                  </a>
+                )}
+                {languages}
+                <Links items={menus.header.slice(-1)} ctx={ctx} current={current} action />
+              </>
+            ) : (
+              <>
+                <Links items={menus.header} ctx={ctx} current={current} action />
+                {shop}
+                {languages}
+              </>
+            )}
           </nav>
           <details className="nav-small">
             <summary>{labels.menu}</summary>
@@ -102,7 +132,9 @@ export function SiteShell({ ctx, alternates, current, children }: Props) {
           </details>
         </div>
       </header>
-      <main id="content">{children}</main>
+      <main id="content" className="flow">
+        {children}
+      </main>
       <footer className="site-footer">
         <div className="wrap">
           <div>
@@ -123,6 +155,15 @@ export function SiteShell({ ctx, alternates, current, children }: Props) {
             <Links items={menus.footer} ctx={ctx} current={current} />
           </nav>
         </div>
+        {blueprint && (
+          <p
+            className="wordmark"
+            aria-hidden="true"
+            style={{ '--letters': settings.name.length } as CSSProperties}
+          >
+            {settings.name}
+          </p>
+        )}
       </footer>
     </>
   )

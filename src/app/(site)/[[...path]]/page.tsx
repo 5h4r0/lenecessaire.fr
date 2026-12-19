@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { cache } from 'react'
-import { BlockView, formatDate } from '@/blocks/views'
+import { BlockView, formatDate, pairBlocks } from '@/blocks/views'
 import { SiteShell } from '@/components/site-shell'
 import { imageUrl, LARGE_IMAGE } from '@/core/media'
 import { plainText } from '@/core/rich-text'
@@ -105,6 +105,7 @@ export default async function SitePage({ params }: Props) {
   const doc = resolved.document
   const ctx = await buildContext(doc.locale as Locale, settings, doc.content)
   const startsWithHero = doc.content.blocks.find((block) => !block.hidden)?.type === 'hero'
+  const sides = pairBlocks(doc.content.blocks, ctx)
   return (
     <SiteShell ctx={ctx} alternates={alternatesOf(doc, ctx.documents, settings)} current={doc.path}>
       {!startsWithHero && (
@@ -119,7 +120,7 @@ export default async function SitePage({ params }: Props) {
         </div>
       )}
       {doc.content.blocks.map((block) => (
-        <BlockView key={block.id} block={block} ctx={ctx} />
+        <BlockView key={block.id} block={block} ctx={ctx} side={sides.get(block.id)} />
       ))}
       {doc.isHome && !settings.demo && (
         <script

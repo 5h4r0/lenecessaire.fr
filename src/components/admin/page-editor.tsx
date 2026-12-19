@@ -37,7 +37,7 @@ import { publishAction, saveDraftAction } from '@/app/manage/actions'
 import type { RenderContext } from '@/blocks/context'
 import { BLOCK_TYPES, BLOCKS, createBlock, type Field } from '@/blocks/registry'
 import type { Block, BlockType, DocumentContent } from '@/blocks/schema'
-import { BlockView } from '@/blocks/views'
+import { BlockView, pairBlocks, type Side } from '@/blocks/views'
 import { findPlaceholders } from '@/core/placeholders'
 import { siteClass, themeVariables } from '@/core/theme'
 import { Dialog } from './dialog'
@@ -73,6 +73,17 @@ const BACKGROUND: Field = {
   ],
 }
 
+const WIDTH: Field = {
+  kind: 'select',
+  name: 'width',
+  label: 'Largeur du bloc',
+  hint: 'Deux blocs en demi-largeur qui se suivent se placent côte à côte sur grand écran.',
+  options: [
+    ['full', 'Toute la page'],
+    ['half', 'Demi-largeur'],
+  ],
+}
+
 const GROUPS = ['Essentiel', 'Présentation', 'Mon activité', 'Médias'] as const
 
 export function PageEditor(props: Props) {
@@ -98,6 +109,7 @@ export function PageEditor(props: Props) {
     [context, media],
   )
   const placeholders = useMemo(() => findPlaceholders([draft.title, draft.content]).length, [draft])
+  const sides = useMemo(() => pairBlocks(blocks, ctx), [blocks, ctx])
   const current = blocks.find((block) => block.id === selected) ?? null
 
   const setBlocks = (update: (blocks: Block[]) => Block[], merge = false) =>
@@ -266,24 +278,27 @@ export function PageEditor(props: Props) {
                 items={blocks.map((block) => block.id)}
                 strategy={verticalListSortingStrategy}
               >
-                {blocks.map((block) => (
-                  <CanvasBlock
-                    key={block.id}
-                    block={block}
-                    ctx={ctx}
-                    selected={block.id === selected}
-                    onSelect={() => select(block.id)}
-                    onDuplicate={() => duplicate(block)}
-                    onRemove={() => remove(block.id)}
-                    onToggle={() =>
-                      setBlocks((list) =>
-                        list.map((other) =>
-                          other.id === block.id ? { ...other, hidden: !other.hidden } : other,
-                        ),
-                      )
-                    }
-                  />
-                ))}
+                <div className="flow">
+                  {blocks.map((block) => (
+                    <CanvasBlock
+                      key={block.id}
+                      block={block}
+                      ctx={ctx}
+                      side={sides.get(block.id)}
+                      selected={block.id === selected}
+                      onSelect={() => select(block.id)}
+                      onDuplicate={() => duplicate(block)}
+                      onRemove={() => remove(block.id)}
+                      onToggle={() =>
+                        setBlocks((list) =>
+                          list.map((other) =>
+                            other.id === block.id ? { ...other, hidden: !other.hidden } : other,
+                          ),
+                        )
+                      }
+                    />
+                  ))}
+                </div>
               </SortableContext>
             </DndContext>
             {blocks.length === 0 && (
@@ -329,7 +344,7 @@ export function PageEditor(props: Props) {
                   <h2>{BLOCKS[current.type].label}</h2>
                   <FieldsForm
                     key={`${current.id}-${history.generation}`}
-                    fields={[...BLOCKS[current.type].fields, BACKGROUND]}
+                    fields={[...BLOCKS[current.type].fields, BACKGROUND, WIDTH]}
                     values={current}
                     onChange={(values) =>
                       setBlocks(
@@ -389,6 +404,7 @@ export function PageEditor(props: Props) {
 type CanvasBlockProps = {
   block: Block
   ctx: RenderContext
+  side: Side | undefined
   selected: boolean
   onSelect: () => void
   onDuplicate: () => void
@@ -399,6 +415,7 @@ type CanvasBlockProps = {
 function CanvasBlock({
   block,
   ctx,
+  side,
   selected,
   onSelect,
   onDuplicate,
@@ -420,7 +437,7 @@ function CanvasBlock({
     // biome-ignore lint/a11y/useKeyWithClickEvents: idem
     <div
       ref={setNodeRef}
-      className={`canvas-block${selected ? ' is-selected' : ''}${block.hidden ? ' is-hidden' : ''}${isDragging ? ' is-dragging' : ''}`}
+      className={`canvas-block${side ? ' side' : ''}${selected ? ' is-selected' : ''}${block.hidden ? ' is-hidden' : ''}${isDragging ? ' is-dragging' : ''}`}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       onClick={onSelect}
       data-block={block.type}
@@ -466,7 +483,7 @@ function CanvasBlock({
         </button>
       </div>
       <div inert>
-        <BlockView block={block} ctx={ctx} />
+        <BlockView block={block} ctx={ctx} side={side} />
       </div>
     </div>
   )

@@ -10,7 +10,8 @@
   --soft: color-mix(in srgb, color-mix(in srgb, var(--primary) 35%, var(--accent)) 20%, var(--bg));
   --line: color-mix(in srgb, var(--text) 16%, var(--bg));
   --muted: color-mix(in srgb, var(--text) 74%, var(--bg));
-  container-type: inline-size;
+  --wrap: 70rem;
+  container: page / inline-size;
   margin: 0;
   background: var(--bg);
   color: var(--text);
@@ -70,7 +71,7 @@ body.site > main {
   outline-offset: 3px;
 }
 .site .wrap {
-  width: min(100% - 2.5rem, 70rem);
+  width: min(100% - 2.5rem, var(--wrap));
   margin-inline: auto;
 }
 .site .skip {
@@ -722,7 +723,101 @@ body.site > main {
   }
 }
 
-/* Chiffres clés de l'accroche, communs aux deux styles. */
+/* Deux blocs en demi-largeur, côte à côte sur grand écran. Chaque moitié est son
+   propre conteneur : son contenu s'adapte à elle, pas à la page. */
+.site .flow {
+  counter-reset: section;
+}
+.site .block.side {
+  container-type: inline-size;
+}
+/* `page` : sans ce nom, une moitié se mesurerait elle-même. */
+@container page (min-width: 64rem) {
+  .site .flow:has(> .side) {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+  .site .flow:has(> .side) > * {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  .site .flow:has(> .side) > .side {
+    flex-basis: 50%;
+  }
+  .site .canvas-block.side > [inert],
+  .site .canvas-block.side .block {
+    height: 100%;
+  }
+  .site .block.side {
+    padding-block: 4rem;
+  }
+  /* Le bord extérieur reste aligné sur le reste de la page. */
+  .site .side > .wrap {
+    width: min(100% - 3.25rem, var(--wrap) / 2 - 2rem);
+  }
+  .site .side-left > .wrap {
+    margin-inline: auto 2rem;
+  }
+  .site .side-right > .wrap {
+    margin-inline: 2rem auto;
+  }
+}
+
+/* Rangée à faire défiler : produits de la boutique. */
+.site .rail {
+  display: flex;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0.25rem 0.25rem 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  list-style: none;
+}
+.site .rail > li {
+  flex: 0 0 10rem;
+  scroll-snap-align: start;
+}
+.site .rail .card {
+  padding: 0.6rem;
+}
+.site .rail .card > img {
+  width: 100%;
+  margin: 0 0 0.75rem;
+  aspect-ratio: 1;
+  border-radius: calc(var(--radius) * 0.7);
+}
+.site .rail h3 {
+  font-size: 0.95rem;
+}
+.site .rail .rail-price {
+  margin-top: auto;
+  font-weight: 600;
+}
+.site .rail-all a {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  min-height: 10rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+.site .steps img {
+  width: 100%;
+  margin-top: 1rem;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.site .cta-form {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Chiffres clés de l'accroche, communs à tous les styles. */
 .site .facts {
   display: flex;
   flex-wrap: wrap;

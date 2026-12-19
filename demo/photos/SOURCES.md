@@ -6,7 +6,12 @@ Toutes viennent de StockSnap, sous licence **CC0** (domaine public : usage comme
 
 | Fichier | Auteur | Titre | Page d’origine |
 | --- | --- | --- | --- |
-| hero.jpg | The World is a Stage | Construction Tools | https://stocksnap.io/photo/construction-tools-EJZBX7UMTV |
+| hero.jpg | Michal Jarmoluk | Construction Builder | https://stocksnap.io/photo/construction-builder-A5Q1BUP3OF |
+| villa.jpg | Matt Bango | Modern House | https://stocksnap.io/photo/modern-house-UIU7D31EDY |
+| briques.jpg | Huney Co | Bricks Wall | https://stocksnap.io/photo/bricks-wall-08SXWXTJWB |
+| buse.jpg | Jay Mantri | Concrete Cement | https://stocksnap.io/photo/concrete-cement-1UW402P5NE |
+| niveau.jpg | Michal Jarmoluk | Level Construction | https://stocksnap.io/photo/level-construction-ROG47AU0LS |
+| trousse.jpg | The World is a Stage | Construction Tools | https://stocksnap.io/photo/construction-tools-EJZBX7UMTV |
 | gros-oeuvre.jpg | Jay Mantri | Concrete Cinderblocks | https://stocksnap.io/photo/concrete-cinderblocks-71FAC1EDDA |
 | chantier.jpg | Matt Bango | City Construction | https://stocksnap.io/photo/city-construction-TDWNO8W44A |
 | extension.jpg | Jay Mantri | Woodpaneling House | https://stocksnap.io/photo/woodpaneling-house-582053B25E |
@@ -19,6 +24,10 @@ Toutes viennent de StockSnap, sous licence **CC0** (domaine public : usage comme
 | plans.jpg | Burst | Construction Blueprint | https://stocksnap.io/photo/construction-blueprint-BZ4FJO6KZE |
 | ceinture.jpg | Leeroy | Construction Worker | https://stocksnap.io/photo/construction-worker-6B70C91911 |
 | outils.jpg | Todd Quackenbush | Wood Tools | https://stocksnap.io/photo/wood-tools-00F7DB5857 |
+
+Ajouts du 18/12/2026 par la même API : hero, villa, briques, buse et niveau.
+La texture de béton du style Plan (`src/styles/concrete.webp`) vient aussi de là :
+Michal Grosicki, Gray Wall, https://stocksnap.io/photo/gray-wall-DX141B9YMJ
 
 ## boutique
 

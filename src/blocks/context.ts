@@ -12,6 +12,15 @@ export type CollectionItem = {
   terms: string[]
 }
 
+export type ProductItem = {
+  id: string
+  name: string
+  path: string
+  priceCents: number
+  photo: string | null
+  soldOut: boolean
+}
+
 /**
  * Tout ce dont les blocs ont besoin pour s'afficher. L'éditeur et le site public
  * construisent le même objet, donc montrent le même résultat.
@@ -22,6 +31,8 @@ export type RenderContext = {
   media: Record<string, MediaInfo>
   links: Record<string, string>
   items: CollectionItem[]
+  /** Produits en vente ; vide si la boutique est fermée. */
+  products: ProductItem[]
   /** Dans l'éditeur, un bloc vide affiche une aide au lieu de disparaître. */
   editing: boolean
 }

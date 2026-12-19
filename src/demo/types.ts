@@ -24,6 +24,10 @@ export type DemoClient<K extends string = string> = {
   team: { name: string; role: string; bio: string; photo: NoInfer<K> | null }[]
   /** Affichés avec la mention « Exemple » tant que le site est une démonstration. */
   reviews: { author: string; text: string }[]
+  /** Remplace une partie de la charte du métier. */
+  theme?: Partial<SiteSettingsData['theme']>
+  /** Ouvre la boutique, si le métier ne le fait pas déjà. */
+  shop?: Partial<SiteSettingsData['shop']>
   services: DemoEntry<NoInfer<K>>[]
   projects: (DemoEntry<NoInfer<K>> & { images: NoInfer<K>[] })[]
   products: {
