@@ -88,16 +88,25 @@ pnpm build && docker build -t lenecessaire:latest .
 Les démos locales demandent ensuite `bash data/demos.sh` (voir `CLAUDE.md`).
 
 **3. Garder la version en ligne sous le nom `previous`**, pour pouvoir y
-revenir. À faire **avant** l'envoi, et **une seule fois** par mise en ligne :
-relancée après l'étape 4, elle remplacerait la bonne version par la nouvelle.
+revenir. La commande nomme l'image du conteneur **qui tourne**, pas celle qui
+s'appelle `latest` : elle reste donc juste même lancée après l'étape 4. Il faut
+seulement la passer **avant l'étape 5**.
 
 ```bash
-ssh vps 'docker tag lenecessaire:latest lenecessaire:previous'
+ssh vps 'docker tag $(docker inspect -f "{{.Image}}" lenecessaire-macon-1) lenecessaire:previous'
+```
+
+Contrôle : les deux identifiants affichés doivent être les mêmes.
+
+```bash
+ssh vps 'docker inspect -f "{{.Image}}" lenecessaire-macon-1; docker image inspect -f "{{.Id}}" lenecessaire:previous'
 ```
 
 **4. Envoyer la nouvelle image.** `docker save` la transforme en fichier, `gzip`
 la compresse, `docker load` l'installe à l'arrivée. Rien ne change encore en
-ligne. Attendu : `Loaded image: lenecessaire:latest`. Si l'envoi est coupé,
+ligne, mais ne pas en rester là jusqu'au lendemain : la remise à zéro de la nuit
+remplirait les démos avec la nouvelle image alors que l'ancienne tourne encore.
+Attendu : `Loaded image: lenecessaire:latest`. Si l'envoi est coupé,
 relancer la commande.
 
 ```bash
