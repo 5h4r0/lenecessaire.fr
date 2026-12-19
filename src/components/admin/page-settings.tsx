@@ -13,7 +13,9 @@ import type { Field } from '@/blocks/registry'
 import type { DocumentContent } from '@/blocks/schema'
 import { LOCALE_LABELS } from '@/core/paths'
 import type { Locale } from '@/core/settings'
+import type { Result } from '@/lib/run'
 import { FieldsForm } from './fields'
+import { orOffline } from './or-offline'
 
 export type PageSettingsData = {
   slug: string
@@ -89,11 +91,8 @@ export function PageSettings(props: Props) {
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null)
   const [deleting, setDeleting] = useState(false)
 
-  async function act<T>(
-    work: Promise<{ ok: true; data: T } | { ok: false; error: string }>,
-    done: string,
-  ) {
-    const result = await work
+  async function act<T>(work: Promise<Result<T>>, done: string) {
+    const result = await orOffline(work)
     setMessage(result.ok ? { error: false, text: done } : { error: true, text: result.error })
     return result.ok ? result : null
   }

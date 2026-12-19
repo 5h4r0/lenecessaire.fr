@@ -629,7 +629,12 @@ function isEmpty(block: Block, ctx: RenderContext): boolean {
   if (block.type === 'products') return ctx.products.length === 0
   if (block.type === 'hours') {
     const { week, note, periods } = ctx.settings.hours
-    return !note && periods.length === 0 && week.every((day) => day.length === 0)
+    const today = todayInParis()
+    return (
+      !note &&
+      !periods.some((period) => period.to >= today) &&
+      week.every((day) => day.length === 0)
+    )
   }
   if (block.type === 'image') return block.image === null
   if (block.type === 'gallery' || block.type === 'slider') return block.images.length === 0

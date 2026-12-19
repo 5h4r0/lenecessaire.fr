@@ -14,4 +14,8 @@ export async function allowAttempt(key: string, max: number, windowSeconds: numb
   return (rows[0]?.count ?? 1) <= max
 }
 
+/** Les clés contiennent des adresses IP : pas de raison de les garder après coup. */
+export const purgeAttempts = () =>
+  db.$executeRaw`DELETE FROM rate_limits WHERE reset_at < now() - interval '1 day'`
+
 export const clearAttempts = (key: string) => db.rateLimit.deleteMany({ where: { key } })

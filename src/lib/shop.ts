@@ -86,15 +86,17 @@ export async function closePendingOrder(): Promise<void> {
 }
 
 /** Demande à Stripe où en est la commande de ce navigateur, sans la fermer. */
-export async function checkOrder(): Promise<string | null> {
+export async function checkOrder(): Promise<{ id: string | null; released: boolean }> {
   const id = await readOrderId()
-  if (!id) return null
+  if (!id) return { id, released: false }
   try {
-    notifyOutcome(await refreshOrder(id))
+    const outcome = await refreshOrder(id)
+    notifyOutcome(outcome)
+    return { id, released: outcome?.released ?? false }
   } catch (error) {
     console.error('Paiement non vérifié :', error)
+    return { id, released: false }
   }
-  return id
 }
 
 /** Commande payée dont le panier est encore plein. */

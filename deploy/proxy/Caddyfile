@@ -23,6 +23,11 @@
 (lenecessaire) {
 	import https_only
 	import no_robots
+	# Un peu plus que le plus gros fichier accepté (60 Mo) : au-delà, la requête
+	# est coupée avant d'atteindre l'application.
+	request_body {
+		max_size 64MB
+	}
 	reverse_proxy {args[0]}:3000 {
 		header_up X-Real-IP {remote_host}
 	}

@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { checkOrder, clearPaidCart } from '@/lib/shop'
+import { checkOrder, clearPaidCart, refreshShop } from '@/lib/shop'
 
 /**
  * Retour de Stripe. Le panier est vidé ici, avant tout affichage : le faire depuis
@@ -7,7 +7,8 @@ import { checkOrder, clearPaidCart } from '@/lib/shop'
  * cette adresse sans avoir payé ne change rien.
  */
 export async function GET() {
-  await checkOrder()
+  const { released } = await checkOrder()
+  if (released) refreshShop()
   await clearPaidCart()
   redirect('/commande')
 }

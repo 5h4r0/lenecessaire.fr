@@ -228,7 +228,8 @@ export async function createTranslation(id: string, locale: Locale): Promise<Doc
     where: { translationId_locale: { translationId: doc.translationId, locale } },
     select: summary,
   })
-  if (existing) return existing
+  if (existing?.deletedAt) await untrashDocument(existing.id)
+  if (existing) return { ...existing, deletedAt: null }
   return createDocument({
     type: doc.type,
     title: doc.title,
@@ -275,7 +276,24 @@ const publicSelect = (now: Date) =>
 
 type PublicRow = Prisma.DocumentGetPayload<{ select: ReturnType<typeof publicSelect> }>
 
-function toPublic(row: PublicRow) {
+/**
+ * Date de première mise en ligne. Corriger une faute publie une nouvelle version :
+ * l'actualité garde sa date, et la prestation sa place dans la liste.
+ */
+async function firstDates(ids: string[]): Promise<Map<string, Date>> {
+  const rows = await db.version.groupBy({
+    by: ['documentId'],
+    where: { documentId: { in: ids } },
+    _min: { publishedAt: true },
+  })
+  return new Map(
+    rows.flatMap((row) =>
+      row._min.publishedAt ? [[row.documentId, row._min.publishedAt] as const] : [],
+    ),
+  )
+}
+
+function toPublic(row: PublicRow, dates: Map<string, Date>) {
   const [version] = row.versions
   if (!version) return null
   return {
@@ -288,7 +306,8 @@ function toPublic(row: PublicRow) {
     path: documentPath(row),
     title: version.title,
     content: documentContentSchema.parse(version.content),
-    publishedAt: version.publishedAt,
+    publishedAt: dates.get(row.id) ?? version.publishedAt,
+    updatedAt: version.publishedAt,
     terms: row.terms.map(({ term }) => term),
   }
 }
@@ -300,8 +319,9 @@ export async function listPublicDocuments(locale?: string): Promise<PublicDocume
     where: { online: true, deletedAt: null, ...(locale ? { locale } : {}) },
     select: publicSelect(new Date()),
   })
+  const dates = await firstDates(rows.map((row) => row.id))
   return rows
-    .map(toPublic)
+    .map((row) => toPublic(row, dates))
     .filter((doc) => doc !== null)
     .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
 }
@@ -325,7 +345,7 @@ export async function resolvePath(segments: string[]): Promise<Resolved> {
       },
       select: publicSelect(new Date()),
     })
-    const document = row && toPublic(row)
+    const document = row && toPublic(row, await firstDates([row.id]))
     if (document) return { kind: 'document', document }
   }
   const redirect = await db.redirect.findUnique({

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { type FormEvent, useState } from 'react'
 import { forgotPasswordAction, resetPasswordAction } from '@/app/manage/actions'
+import { orOffline } from './or-offline'
 
 export function ForgotForm() {
   const [email, setEmail] = useState('')
@@ -17,12 +18,14 @@ export function ForgotForm() {
     setError('')
     const result =
       step === 'email'
-        ? await forgotPasswordAction(email)
-        : await resetPasswordAction({
-            email,
-            code: form.get('code'),
-            password: form.get('password'),
-          })
+        ? await orOffline(forgotPasswordAction(email))
+        : await orOffline(
+            resetPasswordAction({
+              email,
+              code: form.get('code'),
+              password: form.get('password'),
+            }),
+          )
     setBusy(false)
     if (!result.ok) return setError(result.error)
     setStep(step === 'email' ? 'code' : 'done')

@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState } from 'react'
 import type { Result } from '@/lib/run'
+import { orOffline } from './or-offline'
 
 type Props = { title: string; help?: string; save: () => Promise<Result>; children: ReactNode }
 
@@ -12,12 +13,19 @@ export function SaveSection({ title, help, save, children }: Props) {
   async function submit() {
     setState('saving')
     setError('')
-    const result = await save()
+    const result = await orOffline(save())
     if (!result.ok) setError(result.error)
     setState(result.ok ? 'saved' : 'idle')
   }
   return (
-    <section className="panel stack" onChange={() => setState('idle')}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: n'observe que les modifications
+    // biome-ignore lint/a11y/useKeyWithClickEvents: idem, le clavier déclenche aussi un clic
+    <section
+      className="panel stack"
+      onChange={() => setState('idle')}
+      // Ajouter ou retirer un élément passe par un bouton, sans événement « change ».
+      onClick={() => setState((current) => (current === 'saved' ? 'idle' : current))}
+    >
       <h2>{title}</h2>
       {help && <p className="help">{help}</p>}
       {children}

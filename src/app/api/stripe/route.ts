@@ -1,12 +1,12 @@
+import { readBody } from '@/lib/request'
 import { notifyOutcome, refreshShop } from '@/lib/shop'
 import { markRefunded, settle } from '@/server/orders'
 import { readEvent } from '@/server/payment'
 
 /** Notifications de Stripe. La signature remplace la connexion et l'origine. */
 export async function POST(request: Request) {
-  if (Number(request.headers.get('content-length') ?? 0) > 1_000_000)
-    return new Response(null, { status: 413 })
-  const body = await request.text()
+  const body = await readBody(request, 1_000_000)
+  if (body === null) return new Response(null, { status: 413 })
   let event: ReturnType<typeof readEvent>
   try {
     event = readEvent(body, request.headers.get('stripe-signature') ?? '')

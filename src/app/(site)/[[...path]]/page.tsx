@@ -6,7 +6,7 @@ import { SiteShell } from '@/components/site-shell'
 import { imageUrl, LARGE_IMAGE } from '@/core/media'
 import { plainText } from '@/core/rich-text'
 import type { Locale, SiteSettingsData } from '@/core/settings'
-import { siteUrl } from '@/lib/request'
+import { decodeSegments, siteUrl } from '@/lib/request'
 import { type PublicDocument, resolvePath } from '@/server/documents'
 import { buildContext } from '@/server/render-context'
 import { getSettings } from '@/server/settings'
@@ -19,12 +19,13 @@ export const revalidate = 300
 export const generateStaticParams = () => []
 
 const load = cache(async (key: string) => {
-  const segments = key === '' ? [] : key.split('/')
+  const segments = decodeSegments(key === '' ? [] : key.split('/'))
+  if (!segments) notFound()
   const [resolved, settings] = await Promise.all([resolvePath(segments), getSettings()])
   return { resolved, settings }
 })
 
-const keyOf = (path: string[] | undefined) => (path ?? []).map(decodeURIComponent).join('/')
+const keyOf = (path: string[] | undefined) => (path ?? []).join('/')
 
 function describe(doc: PublicDocument): string {
   if (doc.content.seoDescription) return doc.content.seoDescription

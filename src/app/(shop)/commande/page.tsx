@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Commande', robots: { index: false, f
 export default async function OrderPage() {
   const settings = await openShop()
   // Revenir sur cette page ne prouve rien : c'est Stripe qui dit si c'est payé.
-  const id = await checkOrder()
+  const { id } = await checkOrder()
   await closePaidOrder()
   const [ctx, order] = await Promise.all([
     buildContext('fr', settings, null),

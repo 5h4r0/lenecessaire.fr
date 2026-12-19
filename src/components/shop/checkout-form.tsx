@@ -1,6 +1,6 @@
 'use client'
 
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { checkoutAction } from '@/app/(shop)/actions'
 import type { SiteSettingsData } from '@/core/settings'
 import { type Delivery, deliveryCost, formatPrice } from '@/core/shop'
@@ -16,6 +16,16 @@ export function CheckoutForm({ shop, subtotal, termsHref, ready }: Props) {
   const [delivery, setDelivery] = useState<Delivery>(shop.pickup ? 'PICKUP' : 'SHIPPING')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  // Revenu de Stripe avec « Précédent », le navigateur peut ressortir la page telle
+  // qu'elle était : le bouton resterait bloqué sur « Ouverture du paiement… ».
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) window.location.reload()
+    }
+    window.addEventListener('pageshow', onShow)
+    return () => window.removeEventListener('pageshow', onShow)
+  }, [])
+
   const price = (choice: Delivery) => {
     const cost = deliveryCost(shop, choice, subtotal)
     return cost === 0 ? 'gratuit' : formatPrice(cost)

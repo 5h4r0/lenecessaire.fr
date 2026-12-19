@@ -7,6 +7,7 @@ import {
   enableTotpAction,
   startTotpAction,
 } from '@/app/manage/actions'
+import { orOffline } from './or-offline'
 
 type Props = { email: string; hasTotp: boolean; recoveryCount: number }
 
@@ -17,13 +18,15 @@ export function AccountPanel({ email, hasTotp, recoveryCount }: Props) {
 
   async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const result = await changePasswordAction(Object.fromEntries(new FormData(event.currentTarget)))
+    const result = await orOffline(
+      changePasswordAction(Object.fromEntries(new FormData(event.currentTarget))),
+    )
     if (result.ok) window.location.assign('/manage/login')
     else setMessage({ error: true, text: result.error })
   }
 
   async function start() {
-    const result = await startTotpAction()
+    const result = await orOffline(startTotpAction())
     if (result.ok) setSetup(result.data)
     else setMessage({ error: true, text: result.error })
   }
@@ -33,8 +36,8 @@ export function AccountPanel({ email, hasTotp, recoveryCount }: Props) {
     const code = String(new FormData(event.currentTarget).get('code') ?? '')
     const form = event.currentTarget
     const result = hasTotp
-      ? await disableTotpAction(code)
-      : await enableTotpAction({ secret: setup?.secret, code })
+      ? await orOffline(disableTotpAction(code))
+      : await orOffline(enableTotpAction({ secret: setup?.secret, code }))
     if (!result.ok) return setMessage({ error: true, text: result.error })
     form.reset()
     setSetup(null)

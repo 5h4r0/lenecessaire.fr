@@ -15,6 +15,8 @@ export function useAutosave<T>(
   value: T,
   initialRevision: number,
   save: (value: T, revision: number) => Promise<Result<number>>,
+  /** Appelé après le dernier enregistrement, si on quitte l'écran après une modification. */
+  onLeave: () => void,
 ) {
   const [state, setState] = useState<SaveState>({ kind: 'saved' })
   const latest = useRef(value)
@@ -23,10 +25,13 @@ export function useAutosave<T>(
   const running = useRef<Promise<boolean> | null>(null)
   const saveRef = useRef(save)
   saveRef.current = save
+  const first = useRef(value)
+  const leaveRef = useRef(onLeave)
+  leaveRef.current = onLeave
   latest.current = value
 
   const flush = useCallback(async (): Promise<boolean> => {
-    if (running.current) await running.current
+    while (running.current) await running.current
     if (latest.current === saved.current) return true
     const job = (async () => {
       while (latest.current !== saved.current) {
@@ -58,6 +63,15 @@ export function useAutosave<T>(
     const timer = setTimeout(flush, 1000)
     return () => clearTimeout(timer)
   }, [value, flush])
+
+  // Un lien de l'application ne déclenche pas `beforeunload` : sans cet envoi, la
+  // dernière seconde de frappe était perdue.
+  useEffect(
+    () => () => {
+      if (latest.current !== first.current) void flush().then(() => leaveRef.current())
+    },
+    [flush],
+  )
 
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {

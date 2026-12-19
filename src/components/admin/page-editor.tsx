@@ -32,6 +32,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { type CSSProperties, useEffect, useMemo, useState } from 'react'
 import { publishAction, saveDraftAction } from '@/app/manage/actions'
 import type { RenderContext } from '@/blocks/context'
@@ -43,6 +44,7 @@ import { siteClass, themeVariables } from '@/core/theme'
 import { Dialog } from './dialog'
 import { useEditorData } from './editor-data'
 import { FieldsForm } from './fields'
+import { orOffline } from './or-offline'
 import { PageSettings, type PageSettingsData } from './page-settings'
 import { useAutosave } from './use-autosave'
 import { useHistory } from './use-history'
@@ -89,6 +91,7 @@ const GROUPS = ['Essentiel', 'Présentation', 'Mon activité', 'Médias'] as con
 export function PageEditor(props: Props) {
   const { id, context, path, backHref, versions, settings } = props
   const { media } = useEditorData()
+  const router = useRouter()
   const history = useHistory<Draft>(props.initial)
   const draft = history.value
   const { blocks } = draft.content
@@ -100,8 +103,13 @@ export function PageEditor(props: Props) {
   const [publishing, setPublishing] = useState(false)
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null)
 
-  const { state, flush } = useAutosave(draft, props.revision, (value, revision) =>
-    saveDraftAction({ id, revision, ...value }),
+  const { state, flush } = useAutosave(
+    draft,
+    props.revision,
+    (value, revision) => saveDraftAction({ id, revision, ...value }),
+    // Next.js garde les pages déjà vues : « Précédent » rouvrirait l'ancien texte, dont
+    // l'enregistrement serait ensuite refusé.
+    router.refresh,
   )
 
   const ctx = useMemo<RenderContext>(
@@ -158,7 +166,7 @@ export function PageEditor(props: Props) {
     setPublishing(true)
     setNotice(null)
     if (await flush()) {
-      const result = await publishAction({ id, at })
+      const result = await orOffline(publishAction({ id, at }))
       if (result.ok) {
         setOnline(true)
         setNotice({ error: false, text: at ? 'Publication programmée.' : 'C’est en ligne.' })

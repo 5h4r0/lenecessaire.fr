@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { restoreVersionAction } from '@/app/manage/actions'
+import { orOffline } from './or-offline'
 
 export type VersionSummary = {
   id: string
@@ -25,7 +26,7 @@ export function VersionsPanel({ id, versions, online }: Props) {
   const now = new Date().toISOString()
 
   async function restore(versionId: string) {
-    const result = await restoreVersionAction({ id, versionId })
+    const result = await orOffline(restoreVersionAction({ id, versionId }))
     // Le brouillon a changé côté serveur : on repart de son état réel.
     if (result.ok) window.location.reload()
     else setError(result.error)

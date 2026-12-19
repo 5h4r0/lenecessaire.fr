@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from 'react'
 import { applyStarterAction } from '@/app/manage/actions'
+import { orOffline } from './or-offline'
 
 type Option = { id: string; label: string; family: string; colors: [string, string, string] }
 type Props = { name: string; replacing: boolean; trades: Option[] }
@@ -17,11 +18,13 @@ export function StarterForm({ name, replacing, trades }: Props) {
     const form = new FormData(event.currentTarget)
     setBusy(true)
     setError('')
-    const result = await applyStarterAction({
-      trade,
-      name: form.get('name'),
-      demo: form.get('demo') === 'on',
-    })
+    const result = await orOffline(
+      applyStarterAction({
+        trade,
+        name: form.get('name'),
+        demo: form.get('demo') === 'on',
+      }),
+    )
     if (result.ok) return window.location.assign('/manage')
     setError(result.error)
     setBusy(false)

@@ -40,6 +40,11 @@ CMS Next.js pour TPE et auto-entrepreneurs. Périmètre et décisions :
   application sert plusieurs sites. Vérifier avec une fausse `DATABASE_URL`.
 - Ne rien modifier pendant l'affichage du panier : Next le réaffiche juste après
   l'ouverture d'un paiement.
+- Ne pas lire `request.json()` ou `request.text()` dans une route publique : passer par
+  `readBody` (`src/lib/request.ts`). Un envoi sans taille annoncée remplissait la
+  mémoire et arrêtait le site.
+- Une nouvelle action du back-office se classe dans `tests/integration/actions.test.ts`,
+  sinon le test échoue : il vérifie qui a le droit de l'appeler.
 - `DATA_DIR` doit être absolu : le serveur change de dossier au démarrage.
 - `src/server/` est réservé au serveur (`server-only`) : un script qui l'importe se
   lance avec `tsx --conditions=react-server`, sinon il s'arrête aussitôt.

@@ -6,6 +6,7 @@ import { trashMediaAction, updateAltAction } from '@/app/manage/actions'
 import { fileSize, type MediaInfo, mediaUrl } from '@/core/media'
 import { Dialog } from './dialog'
 import { ACCEPT, MediaThumb } from './media-picker'
+import { orOffline } from './or-offline'
 import { uploadFile } from './upload'
 
 export function MediaLibrary({ initial }: { initial: MediaInfo[] }) {
@@ -33,7 +34,7 @@ export function MediaLibrary({ initial }: { initial: MediaInfo[] }) {
 
   async function save() {
     if (!open) return
-    const result = await updateAltAction({ id: open.id, alt })
+    const result = await orOffline(updateAltAction({ id: open.id, alt }))
     if (!result.ok) return setErrors([result.error])
     setItems((current) => current.map((item) => (item.id === open.id ? { ...item, alt } : item)))
     setOpen(null)
@@ -41,7 +42,7 @@ export function MediaLibrary({ initial }: { initial: MediaInfo[] }) {
 
   async function remove() {
     if (!open) return
-    const result = await trashMediaAction(open.id)
+    const result = await orOffline(trashMediaAction(open.id))
     if (!result.ok) return setErrors([result.error])
     setItems((current) => current.filter((item) => item.id !== open.id))
     setOpen(null)

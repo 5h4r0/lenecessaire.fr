@@ -18,6 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     : []
   const pages = (await listPublicDocuments())
     .filter((doc) => !doc.content.noindex)
-    .map((doc) => ({ url: siteUrl() + doc.path, lastModified: doc.publishedAt }))
+    .map((doc) => ({ url: siteUrl() + doc.path, lastModified: doc.updatedAt }))
   return [...pages, ...shop]
 }

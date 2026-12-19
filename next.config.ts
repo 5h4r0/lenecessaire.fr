@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   serverExternalPackages: ['sharp', 'pg', 'nodemailer', 'stripe'],
+  // Next.js garde aussi les pages « introuvable » : avec les 50 Mo habituels, un robot
+  // essayant quelques milliers d'adresses saturait les 320 Mo du conteneur. 8 Mo
+  // suffisent aux pages d'un petit site.
+  cacheMaxMemorySize: 8 * 1024 * 1024,
   experimental: {
     cpus: 1,
     serverActions: { bodySizeLimit: '3mb' },

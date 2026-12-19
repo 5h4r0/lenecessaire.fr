@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { isDemoAccount } from '@/core/demo-account'
 import { UserError } from '@/core/errors'
 import { db } from './db'
-import { allowAttempt, clearAttempts } from './rate-limit'
+import { allowAttempt, clearAttempts, purgeAttempts } from './rate-limit'
 import { hashPassword, randomDigits, randomToken, sha256, sign, verifyPassword } from './secrets'
 import { verifyTotp } from './totp'
 
@@ -217,6 +217,7 @@ export async function login(
   }
 
   await clearAttempts(accountKey)
+  await purgeAttempts()
   await db.session.deleteMany({ where: { expiresAt: { lt: new Date() } } })
   const token = randomToken()
   const expiresAt = new Date(Date.now() + SESSION_DAYS * DAY)

@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from 'react'
 import { createUserAction, removeUserAction } from '@/app/manage/actions'
+import { orOffline } from './or-offline'
 
 type User = { id: string; name: string; email: string; role: 'OWNER' | 'EDITOR' }
 
@@ -14,7 +15,7 @@ export function UsersPanel({ users, currentId }: { users: User[]; currentId: str
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    const result = await createUserAction(Object.fromEntries(new FormData(form)))
+    const result = await orOffline(createUserAction(Object.fromEntries(new FormData(form))))
     setMessage(
       result.ok ? { error: false, text: 'Compte créé.' } : { error: true, text: result.error },
     )

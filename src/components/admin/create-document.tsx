@@ -6,6 +6,7 @@ import { type FormEvent, useState } from 'react'
 import { createDocumentAction } from '@/app/manage/actions'
 import type { DocumentKind } from '@/core/paths'
 import { Dialog } from './dialog'
+import { orOffline } from './or-offline'
 
 export function CreateDocument({ type, label }: { type: DocumentKind; label: string }) {
   const router = useRouter()
@@ -17,7 +18,7 @@ export function CreateDocument({ type, label }: { type: DocumentKind; label: str
     event.preventDefault()
     setBusy(true)
     const title = new FormData(event.currentTarget).get('title')
-    const result = await createDocumentAction({ type, title })
+    const result = await orOffline(createDocumentAction({ type, title }))
     if (result.ok) return router.push(`/manage/edit/${result.data}`)
     setError(result.error)
     setBusy(false)

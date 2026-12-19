@@ -101,6 +101,35 @@ describe('documents', () => {
     expect(await documents.resolvePath(['deux'])).toEqual({ kind: 'redirect', to: '/un' })
   })
 
+  it('corriger un texte en ligne garde sa date et sa place', async () => {
+    const [old, recent] = [new Date('2026-01-01'), new Date('2026-06-01')]
+    const ids: string[] = []
+    for (const [title, date] of [
+      ['Ancienne', old],
+      ['Récente', recent],
+    ] as const) {
+      const doc = await documents.createDocument({ type: 'POST', title })
+      await documents.publishDocument(doc.id, null)
+      await db.version.updateMany({ where: { documentId: doc.id }, data: { publishedAt: date } })
+      ids.push(doc.id)
+    }
+    await documents.publishDocument(ids[0] as string, null)
+    const [first, second] = await documents.listPublicDocuments()
+    expect([first?.title, second?.title]).toEqual(['Récente', 'Ancienne'])
+    expect(second?.publishedAt).toEqual(old)
+    expect(second?.updatedAt.getTime()).toBeGreaterThan(recent.getTime())
+    const resolved = await documents.resolvePath(['actualites', 'ancienne'])
+    expect(resolved.kind === 'document' && resolved.document.publishedAt).toEqual(old)
+  })
+
+  it('demander une traduction mise à la corbeille la fait revenir', async () => {
+    const doc = await documents.createDocument({ type: 'PAGE', title: 'Page' })
+    const english = await documents.createTranslation(doc.id, 'en')
+    await documents.trashDocument(english.id)
+    expect((await documents.createTranslation(doc.id, 'en')).id).toBe(english.id)
+    expect((await documents.getDocument(english.id))?.deletedAt).toBeNull()
+  })
+
   it('ne prend pas une adresse réservée', async () => {
     const doc = await documents.createDocument({ type: 'PAGE', title: 'Manage' })
     expect(doc.slug).toBe('manage-2')

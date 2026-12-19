@@ -6,7 +6,7 @@ import { Picture } from '@/blocks/views'
 import { ShopShell } from '@/components/shop/shop-shell'
 import { imageUrl, LARGE_IMAGE } from '@/core/media'
 import { formatPrice, MAX_QUANTITY } from '@/core/shop'
-import { siteUrl } from '@/lib/request'
+import { decodeSegments, siteUrl } from '@/lib/request'
 import { openShop } from '@/lib/shop'
 import { findPublicProduct } from '@/server/products'
 import { buildContext } from '@/server/render-context'
@@ -18,7 +18,8 @@ export const generateStaticParams = () => []
 
 const load = cache(async (slug: string) => {
   const settings = await openShop()
-  const product = await findPublicProduct(slug)
+  const [name] = decodeSegments([slug]) ?? []
+  const product = name ? await findPublicProduct(name) : null
   if (!product) notFound()
   return { settings, product }
 })

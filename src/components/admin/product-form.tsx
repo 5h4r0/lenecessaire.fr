@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { saveProductAction, trashProductAction } from '@/app/manage/shop-actions'
 import type { Field } from '@/blocks/registry'
 import { FieldsForm } from './fields'
+import { orOffline } from './or-offline'
 
 type Values = {
   name: string
@@ -53,13 +54,15 @@ export function ProductForm({ id, path, categories, initial }: Props) {
     setBusy(true)
     setError('')
     await finish(
-      await saveProductAction({ id, product: { ...values, previousStock: initial.stock } }),
+      await orOffline(
+        saveProductAction({ id, product: { ...values, previousStock: initial.stock } }),
+      ),
     )
   }
   async function trash() {
     if (!id) return
     setBusy(true)
-    await finish(await trashProductAction(id))
+    await finish(await orOffline(trashProductAction(id)))
   }
 
   return (
