@@ -406,15 +406,20 @@ ssh vps 'cd ~/lenecessaire && docker compose restart macon'
 ## Tâches nocturnes
 
 La `crontab` de `steph` lance deux scripts de `~/lenecessaire/bin`, copiés depuis
-`deploy/vps/bin/`, avec leurs journaux dans `~/lenecessaire/logs`. Le VPS est à
+`deploy/vps/bin/`, et une commande Docker, avec leurs journaux dans `~/lenecessaire/logs`. Le VPS est à
 l'heure UTC :
 
 | Heure UTC | Script | Effet |
 | --- | --- | --- |
 | 02:30 | `backup.sh` | Sauvegarde chiffrée, envoyée chez IONOS |
 | 03:00 | `reset-demos.sh` | Remet les deux démos à neuf, puis les redémarre |
+| 03:30 | `docker builder prune` | Ramène le cache de construction Docker à 3 Go |
 
-Chacun écrit l'heure de sa dernière réussite dans `~/proxy/status`. Caddy la
+Le dernier concerne z0mbiez0ne, seul projet construit sur le VPS : son cache
+avait atteint 35 Go. `docker system df` affiche un peu plus que 3 Go, car il
+compte aussi les couches partagées avec les images en service.
+
+Les deux scripts écrivent chacun l'heure de sa dernière réussite dans `~/proxy/status`. Caddy la
 publie sur `https://lenecessaire.fr/status/backup.txt` et `reset.txt`.
 
 ### Sauvegardes
@@ -657,6 +662,7 @@ gpg --export --armor D81430E99BD4D81E13B38FB1AA33BA1E9766A100 | ssh vps 'cat > ~
 ```cron
 30 2 * * * $HOME/lenecessaire/bin/backup.sh >> $HOME/lenecessaire/logs/backup.log 2>&1
 0 3 * * * $HOME/lenecessaire/bin/reset-demos.sh >> $HOME/lenecessaire/logs/reset.log 2>&1
+30 3 * * * docker builder prune -f --max-used-space 3GB >> $HOME/lenecessaire/logs/docker-cache.log 2>&1
 ```
 
 11. **z0mbiez0ne** : suivre son `DEPLOY.md`, puis restaurer sa base. La sauvegarde
