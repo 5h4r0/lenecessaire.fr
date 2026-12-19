@@ -35,7 +35,7 @@ leurs sources dans `demo/photos/`.
 
 Elle crée aussi le compte de visite, dont les identifiants s'affichent sur la
 page de connexion d'une démo (`src/core/demo-account.ts`). Ce compte modifie le
-site, mais ne voit ni les messages ni les commandes, n'envoie pas de fichiers et
+site, mais ne voit ni les messages, ni les commandes, ni les clients, n'envoie pas de fichiers et
 ne change pas ses identifiants. `pnpm build` compile aussi la commande dans
 `.next/standalone/demo-seed.mjs`, que l'image lance chaque nuit.
 

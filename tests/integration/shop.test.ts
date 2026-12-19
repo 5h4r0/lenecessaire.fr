@@ -1,6 +1,7 @@
 import type Stripe from 'stripe'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { deliveryCost, isShopOpen, priceSchema } from '@/core/shop'
+import { listCustomers } from '@/server/customers'
 import { db } from '@/server/db'
 import { trashMedia } from '@/server/media'
 import {
@@ -264,5 +265,60 @@ describe('produits', () => {
     })
     await saveProduct(null, { ...product, name: 'Vase', photos: [media.id] }, true)
     await expect(trashMedia(media.id)).rejects.toThrow('Vase')
+  })
+})
+
+describe('clients', () => {
+  const day = (value: number) => new Date(Date.UTC(2026, 0, value))
+  const order = (data: object) =>
+    db.order.create({
+      data: {
+        name: 'Zoé',
+        email: 'zoe@test.fr',
+        delivery: 'PICKUP',
+        status: 'DONE',
+        shippingCents: 0,
+        totalCents: 1000,
+        expiresAt: day(1),
+        ...data,
+      },
+      select: { number: true },
+    })
+
+  it('regroupe les commandes payées par e-mail, avec les dernières coordonnées', async () => {
+    const first = await order({
+      createdAt: day(1),
+      phone: '06 39 98 00 01',
+      delivery: 'SHIPPING',
+      address: '1 rue du Four',
+      postalCode: '28000',
+      city: 'Chartres',
+    })
+    const refunded = await order({ createdAt: day(2), status: 'REFUNDED', totalCents: 9000 })
+    const last = await order({
+      createdAt: day(3),
+      name: 'Zoé Martin',
+      email: 'Zoe@Test.fr',
+      status: 'PAID',
+      totalCents: 500,
+    })
+    await order({ createdAt: day(2), name: 'Luc', email: 'luc@test.fr' })
+    // Jamais payées : ces personnes ne sont pas des clients.
+    await order({ email: 'attente@test.fr', status: 'PENDING' })
+    await order({ email: 'abandon@test.fr', status: 'CANCELLED' })
+
+    const customers = await listCustomers()
+    expect(customers.map((customer) => customer.email)).toEqual(['zoe@test.fr', 'luc@test.fr'])
+    expect(customers[0]).toEqual({
+      email: 'zoe@test.fr',
+      name: 'Zoé Martin',
+      phone: '06 39 98 00 01',
+      address: '1 rue du Four, 28000 Chartres',
+      orders: [last.number, refunded.number, first.number],
+      refunded: 1,
+      spentCents: 1500,
+      lastOrderAt: day(3),
+    })
+    expect(customers[1]).toMatchObject({ address: '', phone: '', refunded: 0 })
   })
 })

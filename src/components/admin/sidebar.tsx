@@ -4,6 +4,7 @@ import {
   Briefcase,
   CircleUser,
   Clock,
+  Contact,
   ExternalLink,
   FileText,
   House,
@@ -27,7 +28,7 @@ import { ThemeSwitch } from './theme-switch'
 type Props = {
   siteName: string
   owner: boolean
-  /** Compte public des démonstrations : ni messages ni commandes. */
+  /** Compte public des démonstrations : ni messages, ni commandes, ni clients. */
   visitor: boolean
   unread: number
   demo: boolean
@@ -46,6 +47,7 @@ const LINKS = [
   { href: '/manage/activity', label: 'Mon activité', icon: Clock },
   { href: '/manage/messages', label: 'Messages', icon: Inbox, staff: true },
   { href: '/manage/shop/orders', label: 'Commandes', icon: ShoppingBag, shop: true, staff: true },
+  { href: '/manage/shop/customers', label: 'Clients', icon: Contact, shop: true, staff: true },
   { href: '/manage/shop/products', label: 'Produits', icon: Package, shop: true },
   { href: '/manage/shop/settings', label: 'Boutique', icon: Store, owner: true },
   { href: '/manage/site', label: 'Réglages du site', icon: Palette, owner: true },

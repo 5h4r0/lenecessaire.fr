@@ -26,6 +26,7 @@ export default async function OrdersPage() {
       {orders.map((order) => (
         <article
           className={order.status === 'PAID' ? 'panel message message-new' : 'panel message'}
+          id={`commande-${order.number}`}
           key={order.id}
         >
           <header>

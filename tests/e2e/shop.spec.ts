@@ -148,6 +148,15 @@ test('le vendeur traite la commande et le client est prévenu', async ({ page })
   await expect(order.locator('.badge')).toHaveText('Expédiée')
   await expect.poll(() => smtp.received.at(-1)?.text ?? '').toContain('est partie')
   expect(smtp.received.at(-1)?.to).toEqual(['dominique@test.fr'])
+
+  await page.getByRole('link', { name: 'Clients' }).click()
+  const customer = page.locator('article').filter({ hasText: 'dominique@test.fr' })
+  await expect(customer).toHaveCount(1)
+  await customer
+    .getByRole('link', { name: /n° \d+/ })
+    .first()
+    .click()
+  await expect(page).toHaveURL(/\/orders#commande-\d+$/)
 })
 
 test('le métier « Boutique » arrive avec ses produits et tient sur mobile', async ({ page }) => {
