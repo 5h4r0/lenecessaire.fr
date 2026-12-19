@@ -11,9 +11,17 @@
 	header X-Robots-Tag "noindex, nofollow, noarchive"
 }
 
+# Le navigateur n'utilise plus que HTTPS pour cette adresse pendant un an. Sans
+# `includeSubDomains` ni `preload` : chaque adresse s'engage pour elle seule, et
+# un futur sous-domaine reste libre.
+(https_only) {
+	header Strict-Transport-Security "max-age=31536000"
+}
+
 # Le Nécessaire lit l'adresse du visiteur dans X-Real-IP (limites de
 # tentatives) : le proxy la fixe lui-même, jamais le navigateur.
 (lenecessaire) {
+	import https_only
 	import no_robots
 	reverse_proxy {args[0]}:3000 {
 		header_up X-Real-IP {remote_host}
@@ -30,6 +38,7 @@ sharo.fr {
 # zéro des démos (rien d'autre) : la surveillance GitHub vérifie qu'elles datent
 # de moins d'un jour.
 lenecessaire.fr, www.lenecessaire.fr {
+	import https_only
 	route {
 		handle_path /status/* {
 			root * /srv/status

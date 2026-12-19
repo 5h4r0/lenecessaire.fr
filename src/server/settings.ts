@@ -1,3 +1,4 @@
+import 'server-only'
 import { type SiteSettingsData, siteSettingsSchema } from '@/core/settings'
 import { db } from './db'
 

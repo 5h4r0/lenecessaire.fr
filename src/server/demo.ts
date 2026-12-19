@@ -1,3 +1,4 @@
+import 'server-only'
 import { readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { createBlock } from '@/blocks/registry'

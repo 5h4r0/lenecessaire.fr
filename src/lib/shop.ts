@@ -1,16 +1,17 @@
 import 'server-only'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { after } from 'next/server'
 import { cache } from 'react'
 import { type Cart, cartSchema, isShopOpen } from '@/core/shop'
-import { notifyPaid, refreshOrder, reservedItems } from '@/server/orders'
+import { isOrderPaid, notifyPaid, refreshOrder, reservedItems } from '@/server/orders'
 import { sign, verifySignature } from '@/server/secrets'
 import { getSettings } from '@/server/settings'
 
 const CART = 'cart'
 const ORDER = 'order'
+const CLOSED = 'closed'
 
 // « lax » et non « strict » : au retour de la page de Stripe, un cookie strict
 // ne serait pas envoyé et le client ne retrouverait ni panier ni commande.
@@ -34,14 +35,24 @@ export async function readCart(): Promise<Cart> {
 export const writeCart = async (cart: Cart) =>
   (await cookies()).set(CART, JSON.stringify(cartSchema.parse(cart)), options(7))
 
-/** Dernière commande de ce navigateur, signée pour ne pas pouvoir en lire une autre. */
-export async function readOrderId(): Promise<string | null> {
-  const [id, signature] = ((await cookies()).get(ORDER)?.value ?? '').split('.')
-  return id && signature && verifySignature(`order:${id}`, signature) ? id : null
+/**
+ * Dernière commande de ce navigateur, signée pour ne pas pouvoir en lire une
+ * autre. `closed` : son panier a déjà été vidé, celui d'aujourd'hui est un autre.
+ */
+async function readOrder(): Promise<{ id: string; closed: boolean } | null> {
+  const [id, signature, state] = ((await cookies()).get(ORDER)?.value ?? '').split('.')
+  if (!id || !signature || !verifySignature(`order:${id}`, signature)) return null
+  return { id, closed: state === CLOSED }
 }
 
-export const writeOrderId = async (id: string) =>
-  (await cookies()).set(ORDER, `${id}.${sign(`order:${id}`)}`, options(7))
+export const readOrderId = async (): Promise<string | null> => (await readOrder())?.id ?? null
+
+export const writeOrderId = async (id: string, closed = false) =>
+  (await cookies()).set(
+    ORDER,
+    [id, sign(`order:${id}`), ...(closed ? [CLOSED] : [])].join('.'),
+    options(7),
+  )
 
 export const openShop = cache(async () => {
   const settings = await getSettings()
@@ -67,12 +78,49 @@ export const refreshShop = () => revalidatePath('/', 'layout')
  * est fermé et son stock rendu. À n'appeler que dans une action, jamais pendant
  * l'affichage : Next réaffiche le panier juste après l'ouverture d'un paiement.
  */
-export async function closePendingOrder(): Promise<{ paid: boolean }> {
+export async function closePendingOrder(): Promise<void> {
   const id = await readOrderId()
   const outcome = id ? await refreshOrder(id, true) : null
   notifyOutcome(outcome)
   if (outcome?.released) refreshShop()
-  return { paid: outcome?.paid ?? false }
+}
+
+/** Demande à Stripe où en est la commande de ce navigateur, sans la fermer. */
+export async function checkOrder(): Promise<string | null> {
+  const id = await readOrderId()
+  if (!id) return null
+  try {
+    notifyOutcome(await refreshOrder(id))
+  } catch (error) {
+    console.error('Paiement non vérifié :', error)
+  }
+  return id
+}
+
+/** Commande payée dont le panier est encore plein. */
+async function paidOrder(): Promise<string | null> {
+  const order = await readOrder()
+  return order && !order.closed && (await isOrderPaid(order.id)) ? order.id : null
+}
+
+/**
+ * Une page ne peut pas modifier de cookie en s'affichant : elle envoie vers
+ * `/commande/retour`, qui vide le panier puis montre la confirmation.
+ */
+export async function closePaidOrder(): Promise<void> {
+  if (await paidOrder()) redirect('/commande/retour')
+}
+
+/**
+ * Vide le panier d'une commande payée, une seule fois : le client peut ensuite en
+ * remplir un autre. Réservé aux actions et aux routes.
+ */
+export async function clearPaidCart(): Promise<boolean> {
+  const id = await paidOrder()
+  if (!id) return false
+  await writeCart({})
+  await writeOrderId(id, true)
+  return true
 }
 
 /** Articles que ce navigateur a lui-même réservés : pour lui, ils sont disponibles. */

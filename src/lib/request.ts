@@ -13,8 +13,9 @@ export const clientIp = (headers: Headers): string => headers.get('x-real-ip') ?
 
 /** Refuse une écriture lancée depuis un autre site. */
 export function isSameOrigin(request: Request): boolean {
-  const origin = request.headers.get('origin')
-  return origin !== null && new URL(origin).host === request.headers.get('host')
+  // « null » (page locale, cadre isolé) n'est pas une adresse : refusé aussi.
+  const origin = URL.parse(request.headers.get('origin') ?? '')
+  return origin !== null && origin.host === request.headers.get('host')
 }
 
 export function errorMessage(error: unknown): string {

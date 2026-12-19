@@ -41,6 +41,10 @@ CMS Next.js pour TPE et auto-entrepreneurs. Périmètre et décisions :
 - Ne rien modifier pendant l'affichage du panier : Next le réaffiche juste après
   l'ouverture d'un paiement.
 - `DATA_DIR` doit être absolu : le serveur change de dossier au démarrage.
+- `src/server/` est réservé au serveur (`server-only`) : un script qui l'importe se
+  lance avec `tsx --conditions=react-server`, sinon il s'arrête aussitôt.
+- Le panier se vide dans `/commande/retour` ou dans une action, jamais depuis le
+  navigateur : un client parti trop vite gardait ses articles déjà payés.
 - `test:e2e` teste la version construite : lancer `pnpm build` avant.
 - Après chaque `pnpm build`, relancer les démos locales (`bash data/demos.sh`) :
   le serveur déjà lancé garde l'ancienne version en mémoire et demande des CSS

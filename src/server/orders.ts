@@ -1,3 +1,4 @@
+import 'server-only'
 import type Stripe from 'stripe'
 import { z } from 'zod'
 import { UserError } from '@/core/errors'
@@ -234,7 +235,7 @@ export async function startCheckout(input: unknown, cart: Cart, ip: string, site
         ],
         expires_at: Math.floor((Date.now() + PAYMENT_MINUTES * MINUTE) / 1000),
         // Aucun identifiant dans l'adresse : la commande est reconnue par cookie.
-        success_url: `${siteUrl}/commande`,
+        success_url: `${siteUrl}/commande/retour`,
         cancel_url: `${siteUrl}/panier`,
       },
       { idempotencyKey: order.id },
@@ -291,6 +292,11 @@ const orderSelect = {
 } as const
 
 export const getOrder = (id: string) => db.order.findUnique({ where: { id }, select: orderSelect })
+
+export async function isOrderPaid(id: string): Promise<boolean> {
+  const order = await db.order.findUnique({ where: { id }, select: { status: true } })
+  return order !== null && order.status !== 'PENDING' && order.status !== 'CANCELLED'
+}
 
 /** Les paniers abandonnés n'apparaissent pas : le vendeur n'a rien à y faire. */
 export const listOrders = () =>

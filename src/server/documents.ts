@@ -1,3 +1,4 @@
+import 'server-only'
 import { z } from 'zod'
 import { type DocumentContent, documentContentSchema } from '@/blocks/schema'
 import { UserError } from '@/core/errors'

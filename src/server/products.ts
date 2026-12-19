@@ -1,3 +1,4 @@
+import 'server-only'
 import { z } from 'zod'
 import { UserError } from '@/core/errors'
 import { findPlaceholders } from '@/core/placeholders'

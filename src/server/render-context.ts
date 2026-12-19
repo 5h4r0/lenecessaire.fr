@@ -1,3 +1,4 @@
+import 'server-only'
 import type { CollectionItem, ProductItem, RenderContext } from '@/blocks/context'
 import type { Locale, SiteSettingsData } from '@/core/settings'
 import { isShopOpen } from '@/core/shop'

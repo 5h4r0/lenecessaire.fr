@@ -1,3 +1,4 @@
+import 'server-only'
 import { z } from 'zod'
 import { isDemoAccount } from '@/core/demo-account'
 import { UserError } from '@/core/errors'

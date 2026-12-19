@@ -1,3 +1,4 @@
+import 'server-only'
 import { db } from './db'
 
 /** Compte un essai ; `false` si la limite est dépassée. Atomique en base. */

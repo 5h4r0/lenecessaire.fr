@@ -28,7 +28,7 @@ export default defineConfig({
   use: { baseURL: env.SITE_URL, ...devices['Desktop Chrome'], trace: 'retain-on-failure' },
   webServer: {
     command:
-      'tsx tests/e2e/prepare.ts && cp -r .next/static .next/standalone/.next/ && node .next/standalone/server.js',
+      'tsx --conditions=react-server tests/e2e/prepare.ts && cp -r .next/static .next/standalone/.next/ && node .next/standalone/server.js',
     url: `${env.SITE_URL}/robots.txt`,
     env,
     reuseExistingServer: false,

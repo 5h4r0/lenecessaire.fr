@@ -78,6 +78,9 @@ pnpm test
 pnpm build && pnpm test:e2e
 ```
 
+GitHub relance ces contrôles à chaque push sur `main` et sur chaque PR
+(`.github/workflows/test.yml`), sans rien mettre en ligne.
+
 Les tests utilisent la base `lenecessaire_test`, qu'ils **vident** à chaque passage. À
 créer une fois :
 

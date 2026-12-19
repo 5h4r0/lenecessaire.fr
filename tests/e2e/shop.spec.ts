@@ -82,7 +82,7 @@ test('le vendeur ouvre sa boutique et ajoute un produit', async ({ page }) => {
   await expect(page.getByText('Votre panier est vide.')).toBeVisible()
 })
 
-test('un client abandonne, revient, puis paie le dernier article', async ({ page }) => {
+test('un client abandonne, revient, puis paie le dernier article', async ({ page, request }) => {
   await page.goto('/boutique')
   await page.getByRole('link', { name: 'Nichoir en brique' }).click()
   await page.getByRole('button', { name: 'Ajouter au panier' }).click()
@@ -108,10 +108,15 @@ test('un client abandonne, revient, puis paie le dernier article', async ({ page
   await fillAndPay(page)
   await expect(page.getByText('30,80 €')).toBeVisible()
   const before = smtp.received.length
-  await page.getByRole('button', { name: 'Simuler un paiement réussi' }).click()
+  // L'onglet se ferme juste après le paiement : seul Stripe prévient la boutique.
+  const paid = await request.post(page.url(), { form: { choice: 'pay' }, maxRedirects: 0 })
+  expect(paid.status()).toBe(303)
+  await expect.poll(() => smtp.received.length).toBe(before + 2)
+  // Revenu plus tard à son panier, il voit que sa commande est payée.
+  await page.goto('/panier')
   await expect(page.getByRole('heading', { name: /Merci, commande n° \d+/ })).toBeVisible()
   expect(page.url()).toBe('http://localhost:3101/commande')
-  await expect.poll(() => smtp.received.length).toBe(before + 2)
+  expect(smtp.received.length).toBe(before + 2)
 
   await page.goto('/panier')
   await expect(page.getByText('Votre panier est vide.')).toBeVisible()
@@ -162,4 +167,18 @@ test('le métier « Boutique » arrive avec ses produits et tient sur mobile', a
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(0)
   }
+
+  // Retour normal : le panier se vide une fois, et le suivant n'y perd rien.
+  await page.goto('/panier')
+  await fillAndPay(page)
+  await page.getByRole('button', { name: 'Simuler un paiement réussi' }).click()
+  await expect(page.getByRole('heading', { name: /Merci, commande n° \d+/ })).toBeVisible()
+  expect(page.url()).toBe('http://localhost:3101/commande')
+  await page.goto('/boutique/tasse-en-gres')
+  await page.getByRole('button', { name: 'Ajouter au panier' }).click()
+  await expect(page.getByLabel(/^Quantité de/)).toHaveValue('1')
+  await page.goto('/commande')
+  await expect(page.getByRole('heading', { name: /Merci, commande n° \d+/ })).toBeVisible()
+  await page.goto('/panier')
+  await expect(page.getByLabel(/^Quantité de/)).toHaveValue('1')
 })

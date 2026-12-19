@@ -19,11 +19,11 @@
     "db:up": "docker compose up -d --wait",
     "db:migrate": "prisma migrate deploy",
     "db:generate": "prisma generate",
-    "site:create": "tsx --env-file=.env scripts/create-site.ts",
-    "demo:seed": "tsx --env-file=.env scripts/demo-seed.ts",
-    "user:create": "tsx --env-file=.env scripts/create-user.ts",
+    "site:create": "tsx --conditions=react-server --env-file=.env scripts/create-site.ts",
+    "demo:seed": "tsx --conditions=react-server --env-file=.env scripts/demo-seed.ts",
+    "user:create": "tsx --conditions=react-server --env-file=.env scripts/create-user.ts",
     "stripe:fake": "tsx --env-file=.env scripts/fake-stripe.ts",
-    "import:wp": "tsx --env-file=.env scripts/import-wordpress.ts"
+    "import:wp": "tsx --conditions=react-server --env-file=.env scripts/import-wordpress.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -36,7 +36,7 @@
     "@tiptap/starter-kit": "^3.35.1",
     "fast-xml-parser": "^5.12.1",
     "lucide-react": "^1.9.0",
-    "next": "16.5.0",
+    "next": "16.5.3",
     "node-html-parser": "^7.0.0",
     "nodemailer": "^10.6.3",
     "pg": "^8",

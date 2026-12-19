@@ -1,3 +1,5 @@
+// Seul fichier d'ici sans `server-only` : calcul pur, sans base ni secret, que les
+// tests du navigateur importent directement.
 import { createHmac, randomBytes } from 'node:crypto'
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'

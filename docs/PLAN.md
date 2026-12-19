@@ -45,7 +45,6 @@ ligne.
 
 Reste à faire dans ces sprints :
 
-- **CI** (sprint 0) : les tests se lancent à la main.
 - **Vérification humaine** : édition sur un vrai téléphone, photos réelles,
   lecteurs audio et vidéo, glisser-déposer à la souris (testé au clavier).
 - **E-mails** : envoi réel depuis `contact@onirophonia.com` (IONOS), adresse

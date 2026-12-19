@@ -1,3 +1,4 @@
+import 'server-only'
 import type { Block } from '@/blocks/schema'
 import { UserError } from '@/core/errors'
 import type { DocumentKind } from '@/core/paths'

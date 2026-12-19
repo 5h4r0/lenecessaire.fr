@@ -3,7 +3,7 @@ import { setQuantityAction } from '@/app/(shop)/actions'
 import { CheckoutForm } from '@/components/shop/checkout-form'
 import { ShopShell } from '@/components/shop/shop-shell'
 import { formatPrice, MAX_QUANTITY } from '@/core/shop'
-import { openShop, ownReservation, readCart } from '@/lib/shop'
+import { closePaidOrder, openShop, ownReservation, readCart } from '@/lib/shop'
 import { paymentMode } from '@/server/payment'
 import { findPublicProducts } from '@/server/products'
 import { buildContext } from '@/server/render-context'
@@ -13,6 +13,8 @@ export const metadata: Metadata = { title: 'Panier', robots: { index: false, fol
 
 export default async function CartPage() {
   const settings = await openShop()
+  // Payé, mais l'onglet a été fermé avant la confirmation : on la montre ici.
+  await closePaidOrder()
   const cart = await readCart()
   const [found, reserved] = await Promise.all([
     findPublicProducts(Object.keys(cart)),

@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
-import { ClearCart } from '@/components/shop/clear-cart'
 import { ShopShell } from '@/components/shop/shop-shell'
 import { formatPrice, statusLabel } from '@/core/shop'
-import { notifyOutcome, openShop, readOrderId } from '@/lib/shop'
+import { checkOrder, closePaidOrder, openShop } from '@/lib/shop'
 import { isMailReady } from '@/server/mail'
-import { getOrder, refreshOrder } from '@/server/orders'
+import { getOrder } from '@/server/orders'
 import { buildContext } from '@/server/render-context'
 
 export const dynamic = 'force-dynamic'
@@ -12,17 +11,13 @@ export const metadata: Metadata = { title: 'Commande', robots: { index: false, f
 
 export default async function OrderPage() {
   const settings = await openShop()
-  const ctx = await buildContext('fr', settings, null)
-  const id = await readOrderId()
   // Revenir sur cette page ne prouve rien : c'est Stripe qui dit si c'est payé.
-  if (id)
-    notifyOutcome(
-      await refreshOrder(id).catch((error) => {
-        console.error('Paiement non vérifié :', error)
-        return null
-      }),
-    )
-  const order = id ? await getOrder(id) : null
+  const id = await checkOrder()
+  await closePaidOrder()
+  const [ctx, order] = await Promise.all([
+    buildContext('fr', settings, null),
+    id ? getOrder(id) : null,
+  ])
   if (!order || order.status === 'CANCELLED')
     return (
       <ShopShell ctx={ctx} current="" title="Aucune commande">
@@ -43,7 +38,6 @@ export default async function OrderPage() {
     )
   return (
     <ShopShell ctx={ctx} current="" title={`Merci, commande n° ${order.number}`}>
-      <ClearCart />
       <p className="form-done">{statusLabel(order.status, order.delivery)}</p>
       <ul className="cart">
         {order.items.map((item) => (

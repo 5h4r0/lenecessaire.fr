@@ -1,3 +1,4 @@
+import 'server-only'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { DIFFICULTY_BITS, solves } from '@/core/challenge'
