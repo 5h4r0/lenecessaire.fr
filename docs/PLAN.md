@@ -88,6 +88,13 @@ photo par étape, formulaire court dans l'appel à l'action. La démo ouvre un p
 comptoir de six produits fictifs. Écarts voulus avec la maquette : ni étoiles ni
 logos de certification (inventés), ni cote chiffrée sur la photo.
 
+Le 19/12/2026, la démo boutique et le back-office ont pris la même charte. Elle est
+partagée par les deux démos dans `src/demo/theme.ts`. Le back-office a un thème
+sombre : il suit l'appareil, ou le choix fait dans le menu (cookie `admin_theme`,
+lu par le serveur pour éviter un éclair blanc). Chaque couleur de
+`src/styles/admin.css` donne ses deux valeurs avec `light-dark()`. Une fenêtre se
+ferme avec la croix, Échap ou un clic en dehors.
+
 Reste pour le sprint 8 : la CI qui construit l'image, les clés Stripe de test
 pour payer en ligne, et kadath.fr. Les migrations de la base ont leur image
 (`Dockerfile.migrate`) depuis le 19/12/2026 : voir `deploy/README.md`.

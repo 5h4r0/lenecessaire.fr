@@ -1,6 +1,7 @@
 import { createBlock } from '@/blocks/registry'
 import { richTextFrom } from '@/core/rich-text'
 import { LAYOUTS, link, section } from '@/starters/layouts'
+import { BLUEPRINT_THEME } from './theme'
 import { defineDemo } from './types'
 
 const day = [
@@ -8,7 +9,15 @@ const day = [
   { from: '14:30', to: '19:00' },
 ]
 
-/** Commerce avec boutique en ligne ouverte. Tout est fictif. */
+/** Étapes d'une commande : titre, texte, photo. */
+const ORDER_STEPS = [
+  ['Vous choisissez', 'En boutique ou en ligne, selon ce qui reste sur les étagères.', 'bougie'],
+  ['Vous commandez', 'Par carte, avec retrait en boutique ou livraison.', 'carnet'],
+  ['On emballe', 'Le paquet cadeau est fait sur place, sans supplément.', 'cadeau'],
+  ['C’est prêt', 'Un e-mail vous prévient. Il ne reste qu’à passer.', 'bouquet'],
+] as const
+
+/** Commerce avec boutique en ligne ouverte, au style Plan. Tout est fictif. */
 export const BOUTIQUE = defineDemo({
   id: 'boutique',
   trade: 'boutique',
@@ -69,6 +78,7 @@ export const BOUTIQUE = defineDemo({
       text: 'Les tasses de Hugo sont superbes, j’en rachète une à chaque passage.',
     },
   ],
+  theme: BLUEPRINT_THEME,
   services: [
     {
       title: 'Céramique et maison',
@@ -154,16 +164,27 @@ export const BOUTIQUE = defineDemo({
       home: [
         createBlock('hero', {
           eyebrow: 'Boutique de créateurs à Villebourg',
-          title: 'Poussez la porte',
+          title: 'Façonner. Choisir. Offrir.',
           text: 'Céramique, bougies, papeterie et idées cadeaux, faits à la main près de chez vous. À découvrir sur place, ou à commander en ligne et retirer en boutique.',
           image: photo('hero'),
+          layout: 'split',
+          facts: [
+            { value: '100 km', label: 'de rayon, pas plus' },
+            { value: '2 rues', label: 'jusqu’à l’atelier' },
+            { value: 'Ouvert', label: 'du mardi au samedi' },
+          ],
           primary: link(services, pages.services),
           secondary: link(action, pages.contact),
         }),
         createBlock('collection', { title: services, source: 'SERVICE', limit: 6 }),
+        createBlock('products', {
+          title: 'Sur les étagères',
+          background: 'soft',
+          width: 'half',
+        }),
+        createBlock('hours', { title: 'Horaires', width: 'half' }),
         createBlock('columns', {
           title: 'Fait à deux rues d’ici',
-          background: 'soft',
           columns: [
             {
               image: photo('tour-2'),
@@ -179,12 +200,19 @@ export const BOUTIQUE = defineDemo({
             },
           ],
         }),
-        createBlock('hours', { title: 'Horaires' }),
         createBlock('reviews', { title: 'Ce qu’en disent nos clients' }),
+        createBlock('steps', {
+          title: 'Comment commander',
+          width: 'half',
+          items: ORDER_STEPS.map(([title, text, key]) => ({ title, text, image: photo(key) })),
+        }),
         createBlock('cta', {
           title: ending,
-          text: '8 place des Tilleuls, au coin de la boulangerie.',
-          primary: link(action, pages.contact),
+          text: 'Une question, un cadeau à trouver ? Écrivez-nous, ou passez au 8 place des Tilleuls.',
+          primary: link('Envoyer', pages.contact),
+          form: true,
+          background: 'strong',
+          width: 'half',
         }),
       ],
       services: [

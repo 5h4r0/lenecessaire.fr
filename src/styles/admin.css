@@ -1,24 +1,45 @@
-/* Back-office : charte du Nécessaire (cinq couleurs de --ink à --lime), plus des
-   teintes claires assorties. Les styles ne touchent pas l'aperçu du site (.site),
-   sauf les outils posés dessus (.admin-ui).
-   Pas de petit texte blanc sur --moss ni sur --lime : il serait peu lisible. */
+/* Back-office : charte du style Plan (papier, encre, vert, terre cuite), en clair
+   et en sombre. Chaque couleur donne ses deux valeurs avec `light-dark()`, et
+   `color-scheme` choisit. Le préfixe `--ui-` évite tout mélange avec les couleurs
+   du site affiché dans l'éditeur (.site), que ces styles ne touchent pas, sauf
+   les outils posés dessus (.admin-ui). */
+html[data-theme] {
+  color-scheme: light dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
 .admin {
-  --pine: #0d2818;
-  --forest: #04471c;
-  --moss: #058c42;
-  --sage: #dcefe3;
-  --mist: #f3f9f5;
-  --lime: #16db65;
-  --ink: #020202;
-  --soft-ink: #465a4d;
-  --rule: #c3d6ca;
-  --red: #a3271c;
+  --ui-bg: light-dark(#f6f5f0, #181815);
+  --ui-paper: light-dark(#fcfbf9, #22221e);
+  --ui-sand: light-dark(#e7e3d8, #32312a);
+  --ui-text: light-dark(#161614, #f1efe7);
+  --ui-soft: light-dark(#55544d, #b8b5a9);
+  --ui-hair: light-dark(#dcd9ce, #3c3b34);
+  --ui-field: light-dark(#8a877a, #7d7a6f);
+  --ui-green: light-dark(#3f5140, #a9c0a6);
+  --ui-accent: light-dark(#b5522b, #e48a62);
+  --ui-accent-hover: light-dark(#96411f, #f0a27e);
+  --ui-on-accent: light-dark(#fff, #161614);
+  --ui-red: light-dark(#a3231c, #ff9d90);
+  --ui-side: light-dark(#3f5140, #232b23);
+  --ui-side-hover: light-dark(#50654f, #323d32);
+  --ui-on-side: #f6f5f0;
+  --ui-lift:
+    0 1px 2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.4)),
+    0 0.9rem 1.8rem -1rem light-dark(rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.8));
+  --ui-font: Inter, "Helvetica Neue", Helvetica, Arial, "Liberation Sans", Roboto, sans-serif;
   margin: 0;
-  background: var(--mist);
-  color: var(--ink);
-  font:
-    400 1rem / 1.5 system-ui,
-    sans-serif;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font: 400 1rem / 1.5 var(--ui-font);
+}
+/* Le site garde ses couleurs, même quand le back-office est sombre. */
+.admin .site {
+  color-scheme: light;
 }
 .admin *,
 .admin *::before,
@@ -29,32 +50,40 @@
   margin: 0;
 }
 .admin :where(h1):not(.site *) {
-  font-size: 1.75rem;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
 }
 .admin :where(h2):not(.site *) {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
+  letter-spacing: -0.005em;
+}
+.admin .main h2:not(.site *, .dialog *) {
+  text-transform: uppercase;
 }
 .admin :where(h3):not(.site *) {
   font-size: 1rem;
 }
 .admin :where(a):not(.site *) {
-  color: var(--forest);
+  color: var(--ui-green);
 }
 .admin small {
-  color: var(--soft-ink);
+  color: var(--ui-soft);
   font-size: 0.85rem;
 }
 .admin :focus-visible {
-  outline: 3px solid var(--moss);
+  outline: 3px solid var(--ui-accent);
   outline-offset: 2px;
 }
 .admin .sr {
   position: absolute;
   width: 1px;
   height: 1px;
+  overflow: hidden;
   opacity: 0;
+  /* Sans cela, le texte caché prendrait les clics destinés à ses voisins. */
+  pointer-events: none;
 }
 
 .admin :where(button, .button):not(.site *),
@@ -64,20 +93,18 @@
   justify-content: center;
   gap: 0.45rem;
   min-height: 2.6rem;
-  padding: 0.45rem 0.95rem;
-  border: 1px solid var(--rule);
-  border-radius: 7px;
-  background: #fff;
-  color: var(--ink);
-  font:
-    500 0.95rem / 1.2 system-ui,
-    sans-serif;
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--ui-hair);
+  border-radius: 999px;
+  background: var(--ui-paper);
+  color: var(--ui-text);
+  font: 500 0.95rem / 1.2 var(--ui-font);
   text-decoration: none;
   cursor: pointer;
 }
 .admin :where(button, .button):not(.site *):hover:not(:disabled),
 .admin .admin-ui button:hover {
-  background: var(--sage);
+  background: var(--ui-sand);
 }
 .admin button:disabled {
   opacity: 0.5;
@@ -85,29 +112,31 @@
 }
 .admin button.primary,
 .admin .button.primary {
-  background: var(--forest);
-  border-color: var(--forest);
-  color: #fff;
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: var(--ui-on-accent);
 }
 .admin button.primary:hover:not(:disabled),
 .admin .button.primary:hover {
-  background: var(--pine);
+  background: var(--ui-accent-hover);
+  border-color: var(--ui-accent-hover);
 }
+/* Rouge en contour : un aplat se confondrait avec la terre cuite des boutons. */
 .admin button.danger {
-  background: var(--red);
-  border-color: var(--red);
-  color: #fff;
+  border-color: var(--ui-red);
+  color: var(--ui-red);
 }
-.admin button.danger:hover {
-  background: #7f1c13;
+.admin button.danger:hover:not(:disabled) {
+  background: var(--ui-red);
+  color: light-dark(#fff, #161614);
 }
 .admin .icon {
   padding: 0.45rem;
   min-width: 2.6rem;
 }
 .admin .icon[aria-pressed="true"] {
-  background: var(--sage);
-  border-color: var(--moss);
+  background: var(--ui-sand);
+  border-color: var(--ui-accent);
 }
 
 .admin .stack {
@@ -137,10 +166,10 @@
   width: 100%;
   min-height: 2.6rem;
   padding: 0.5rem 0.7rem;
-  border: 1px solid #7b9585;
+  border: 1px solid var(--ui-field);
   border-radius: 7px;
-  background: #fff;
-  color: var(--ink);
+  background: var(--ui-paper);
+  color: var(--ui-text);
   font: inherit;
 }
 .admin input[type="color"] {
@@ -151,14 +180,14 @@
   width: 1.2rem;
   min-height: 1.2rem;
   height: 1.2rem;
-  accent-color: var(--forest);
+  accent-color: var(--ui-green);
 }
 .admin input[type="search"] {
   flex: 1 1 10rem;
   width: auto;
 }
 .admin .error {
-  color: var(--red);
+  color: var(--ui-red);
 }
 .admin .toggle {
   display: flex;
@@ -171,7 +200,7 @@
   gap: 0.9rem;
   margin: 0;
   padding: 1rem;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--ui-hair);
   border-radius: 8px;
   min-width: 0;
 }
@@ -192,38 +221,38 @@
   display: block;
 }
 .admin .help {
-  color: var(--soft-ink);
+  color: var(--ui-soft);
   max-width: 65ch;
 }
 .admin .empty {
   padding: 2rem 1rem;
   text-align: center;
-  color: var(--soft-ink);
+  color: var(--ui-soft);
 }
 .admin .alert,
 .admin .warning,
 .admin .success {
   padding: 0.75rem 1rem;
-  border-left: 4px solid var(--red);
-  background: #fcebe8;
-  color: #5a150e;
+  border-left: 4px solid var(--ui-red);
+  background: light-dark(#fcebe8, #3b1f1b);
+  color: light-dark(#5a150e, #ffd2cb);
 }
 .admin .warning {
-  border-color: #a87a12;
-  background: #fbf3da;
-  color: #4c3708;
+  border-color: light-dark(#a87a12, #d9ab45);
+  background: light-dark(#fbf3da, #352c15);
+  color: light-dark(#4c3708, #f5dfa8);
 }
 .admin .success {
-  border-color: var(--moss);
-  background: var(--sage);
-  color: var(--pine);
+  border-color: var(--ui-green);
+  background: light-dark(#e3eadf, #26302a);
+  color: light-dark(#26352a, #d5e4d2);
 }
 .admin .badge {
   display: inline-block;
   padding: 0.1rem 0.5rem;
   border-radius: 99px;
-  background: var(--lime);
-  color: var(--pine);
+  background: var(--ui-accent);
+  color: var(--ui-on-accent);
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -248,8 +277,8 @@
   flex-direction: column;
   gap: 1rem;
   padding: 1.25rem 0.75rem;
-  background: var(--pine);
-  color: #fff;
+  background: var(--ui-side);
+  color: var(--ui-on-side);
 }
 .admin .sidebar-name {
   display: flex;
@@ -259,6 +288,48 @@
   padding: 0 0.75rem;
   font-weight: 700;
   font-size: 1.1rem;
+}
+/* Repères de coupe aux quatre coins du nom, comme sur le site. */
+.admin .mark {
+  --mark: linear-gradient(currentColor 0 0);
+  width: min-content;
+  padding: 0.45rem 0.65rem;
+  background:
+    var(--mark) 0 0 / 0.8rem 1px,
+    var(--mark) 0 0 / 1px 0.8rem,
+    var(--mark) 100% 0 / 0.8rem 1px,
+    var(--mark) 100% 0 / 1px 0.8rem,
+    var(--mark) 0 100% / 0.8rem 1px,
+    var(--mark) 0 100% / 1px 0.8rem,
+    var(--mark) 100% 100% / 0.8rem 1px,
+    var(--mark) 100% 100% / 1px 0.8rem;
+  background-repeat: no-repeat;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.admin .theme-switch {
+  display: flex;
+  gap: 0.2rem;
+  width: max-content;
+  margin: 0 0 0.5rem 0.75rem;
+  padding: 0.2rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 999px;
+}
+.admin .sidebar .theme-switch button {
+  justify-content: center;
+  width: 2.4rem;
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+}
+.admin .sidebar .theme-switch button[aria-pressed="true"] {
+  background: var(--ui-on-side);
+  color: #161614;
 }
 .admin .sidebar nav,
 .admin .sidebar-end {
@@ -280,17 +351,17 @@
   border: 0;
   border-radius: 7px;
   background: none;
-  color: #e1f2e7;
+  color: var(--ui-on-side);
   text-decoration: none;
   font: inherit;
 }
 .admin .sidebar a:hover,
 .admin .sidebar button:hover {
-  background: var(--forest);
+  background: var(--ui-side-hover);
 }
 .admin .sidebar a[aria-current] {
-  background: var(--sage);
-  color: var(--pine);
+  background: var(--ui-on-side);
+  color: #161614;
   font-weight: 600;
 }
 .admin .sidebar a .badge {
@@ -317,9 +388,21 @@
 }
 .admin .panel {
   padding: 1.4rem;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: #fff;
+  border: 1px solid var(--ui-hair);
+  border-radius: 8px;
+  background: var(--ui-paper);
+  box-shadow: var(--ui-lift);
+}
+/* Sections numérotées, comme sur le site ; le numéro reste muet pour les lecteurs d'écran. */
+.admin .main {
+  counter-reset: section;
+}
+.admin .panel > h2 {
+  counter-increment: section;
+}
+.admin .panel > h2::before {
+  content: counter(section, decimal-leading-zero) " / " / "";
+  font-weight: 400;
 }
 .admin .panel > h2 + .list {
   margin-top: 1rem;
@@ -334,21 +417,32 @@
   align-content: start;
   gap: 0.25rem;
   padding: 1.3rem;
-  border-radius: 10px;
-  background: var(--sage);
-  color: var(--pine);
+  border: 1px solid var(--ui-hair);
+  border-radius: 8px;
+  background: var(--ui-paper);
+  box-shadow: var(--ui-lift);
+  color: var(--ui-text);
   text-decoration: none;
+  transition: transform 0.2s;
+}
+.admin .quick-card strong {
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+.admin .quick-card span {
+  color: var(--ui-soft);
 }
 .admin .quick-card:hover {
-  background: var(--lime);
+  border-color: var(--ui-accent);
+  transform: translateY(-3px);
 }
 .admin .list {
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--ui-hair);
   border-radius: 10px;
-  background: #fff;
+  background: var(--ui-paper);
 }
 .admin .list li {
   display: flex;
@@ -357,13 +451,13 @@
   padding: 0.85rem 1.1rem;
 }
 .admin .list li + li {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--ui-hair);
 }
 .admin .list li > a,
 .admin .list li > span:first-child {
   flex: 1;
   display: grid;
-  color: var(--ink);
+  color: var(--ui-text);
   text-decoration: none;
   min-width: 0;
 }
@@ -372,10 +466,10 @@
 }
 .admin .status {
   font-size: 0.875rem;
-  color: var(--soft-ink);
+  color: var(--ui-soft);
 }
 .admin .status-on {
-  color: var(--forest);
+  color: var(--ui-green);
   font-weight: 600;
 }
 .admin .message header {
@@ -388,8 +482,8 @@
   gap: 0.75rem;
 }
 .admin .message-new {
-  border-color: var(--moss);
-  background: #f6fcf8;
+  border-color: var(--ui-accent);
+  background: light-dark(#fff, #292822);
 }
 .admin .message-text {
   white-space: pre-line;
@@ -402,6 +496,7 @@
   grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
 }
 .admin .media-item {
+  border-radius: 8px !important;
   display: grid !important;
   justify-items: start;
   align-content: start;
@@ -415,7 +510,7 @@
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: 5px;
-  background: var(--mist);
+  background: var(--ui-bg);
 }
 .admin .media-item span:not(.thumb-icon) {
   max-width: 100%;
@@ -425,12 +520,12 @@
   font-size: 0.9rem;
 }
 .admin .media-item[aria-pressed="true"] {
-  outline: 3px solid var(--moss);
+  outline: 3px solid var(--ui-accent);
 }
 .admin .thumb-icon {
   display: grid;
   place-items: center;
-  color: var(--forest);
+  color: var(--ui-green);
 }
 .admin .media-large img {
   max-width: 100%;
@@ -456,7 +551,7 @@
   height: 3.2rem;
   object-fit: cover;
   border-radius: 5px;
-  background: var(--sage);
+  background: var(--ui-sand);
 }
 .admin .picked li > span:not(.thumb-icon) {
   flex: 1;
@@ -470,13 +565,14 @@
   display: grid;
   gap: 0.9rem;
   padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--ui-hair);
 }
 .admin .list-item .row {
   flex-wrap: nowrap;
   gap: 0.3rem;
 }
 .admin .list-title {
+  border-radius: 8px !important;
   flex: 1;
   min-width: 0;
   justify-content: flex-start !important;
@@ -490,11 +586,12 @@
   padding: 0;
   border: 0;
   border-radius: 12px;
-  color: var(--ink);
-  box-shadow: 0 20px 60px rgb(13 40 24 / 0.35);
+  background: var(--ui-paper);
+  color: var(--ui-text);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.4);
 }
 .admin .dialog::backdrop {
-  background: rgb(13 40 24 / 0.4);
+  background: light-dark(rgb(22 22 20 / 0.5), rgb(0 0 0 / 0.65));
 }
 .admin .dialog-side {
   width: min(100%, 50vw);
@@ -513,8 +610,8 @@
   align-items: center;
   gap: 1rem;
   padding: 0.9rem 1.25rem;
-  background: #fff;
-  border-bottom: 1px solid var(--rule);
+  background: var(--ui-paper);
+  border-bottom: 1px solid var(--ui-hair);
 }
 .admin .dialog-body {
   display: grid;
@@ -534,6 +631,7 @@
   margin-top: 0.6rem;
 }
 .admin .block-choices button {
+  border-radius: 8px;
   display: grid;
   justify-items: start;
   align-content: start;
@@ -552,8 +650,8 @@
   align-items: center;
   gap: 0.7rem;
   padding: 0.6rem 1rem;
-  background: #fff;
-  border-bottom: 1px solid var(--rule);
+  background: var(--ui-paper);
+  border-bottom: 1px solid var(--ui-hair);
 }
 .admin .editor-title {
   flex: 1 1 12rem;
@@ -563,14 +661,14 @@
   font-size: 1.1rem;
 }
 .admin .editor-title:hover {
-  border-color: var(--rule);
+  border-color: var(--ui-hair);
 }
 .admin .save-state {
   font-size: 0.875rem;
-  color: var(--soft-ink);
+  color: var(--ui-soft);
 }
 .admin .save-error {
-  color: var(--red);
+  color: var(--ui-red);
   font-weight: 600;
 }
 .admin .editor-body {
@@ -582,11 +680,11 @@
 .admin .canvas {
   overflow-y: auto;
   padding: 1.25rem 1.25rem 4rem;
-  background: var(--sage);
+  background: var(--ui-sand);
 }
 .admin .canvas-page {
   min-height: 12rem;
-  box-shadow: 0 2px 14px rgb(13 40 24 / 0.14);
+  box-shadow: 0 2px 14px rgb(0 0 0 / 0.16);
 }
 .admin .canvas-mobile {
   width: min(100%, 24.5rem);
@@ -601,11 +699,11 @@
   cursor: pointer;
 }
 .admin .canvas-block:hover {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--ui-hair);
   outline-offset: -2px;
 }
 .admin .canvas-block.is-selected {
-  outline: 3px solid var(--moss);
+  outline: 3px solid var(--ui-accent);
   outline-offset: -3px;
 }
 .admin .canvas-block.is-hidden > [inert] {
@@ -624,7 +722,7 @@
   gap: 0.2rem;
   padding: 0.2rem;
   border-radius: 9px;
-  background: var(--pine);
+  background: #161614;
   opacity: 0;
 }
 .admin .canvas-block:hover .block-tools,
@@ -637,12 +735,13 @@
   min-width: 2.1rem;
   padding: 0.25rem 0.5rem;
   border: 0;
+  border-radius: 6px;
   background: none;
   color: #fff;
   font-size: 0.85rem;
 }
 .admin .block-tools button:hover {
-  background: var(--forest);
+  background: #3f5140;
 }
 .admin .block-tools button:first-child {
   cursor: grab;
@@ -652,8 +751,8 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: #fff;
-  border-left: 1px solid var(--rule);
+  background: var(--ui-paper);
+  border-left: 1px solid var(--ui-hair);
 }
 .admin .inspector-body {
   overflow-y: auto;
@@ -665,7 +764,7 @@
 .admin .tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--ui-hair);
 }
 .admin .tabs button {
   border: 0;
@@ -673,7 +772,7 @@
   border-bottom: 3px solid transparent;
 }
 .admin .tabs button[aria-selected="true"] {
-  border-color: var(--forest);
+  border-color: var(--ui-green);
   font-weight: 700;
 }
 .admin .versions {
@@ -688,7 +787,7 @@
   gap: 0.25rem;
   justify-items: start;
   padding-bottom: 0.8rem;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--ui-hair);
 }
 .admin .confirm {
   display: grid;
@@ -696,9 +795,9 @@
 }
 
 .admin .rich-editor {
-  border: 1px solid #7b9585;
+  border: 1px solid var(--ui-field);
   border-radius: 7px;
-  background: #fff;
+  background: var(--ui-paper);
   font-weight: 400;
 }
 .admin .toolbar {
@@ -706,12 +805,13 @@
   flex-wrap: wrap;
   gap: 0.15rem;
   padding: 0.25rem;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--ui-hair);
 }
 .admin .toolbar button {
   min-height: 2.1rem;
   min-width: 2.1rem;
   padding: 0.25rem;
+  border-radius: 6px;
   border-color: transparent;
 }
 .admin .rich-input {
@@ -725,7 +825,7 @@
 .admin .rich-input blockquote {
   margin-inline: 0;
   padding-left: 0.8rem;
-  border-left: 3px solid var(--moss);
+  border-left: 3px solid var(--ui-accent);
 }
 
 .admin .week {
@@ -738,7 +838,7 @@
   align-items: center;
   gap: 0.6rem 1rem;
   padding: 0.5rem 0;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--ui-hair);
 }
 .admin .day > strong {
   width: 6rem;
@@ -758,7 +858,7 @@
   width: 7.2rem;
 }
 .admin .closed {
-  color: var(--soft-ink);
+  color: var(--ui-soft);
 }
 .admin .colors {
   display: grid;
@@ -767,7 +867,7 @@
 }
 .admin .theme-preview {
   padding: 1.5rem 0;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--ui-hair);
   border-radius: 8px;
 }
 
@@ -801,7 +901,7 @@
   }
   .admin .inspector {
     border-left: 0;
-    border-top: 3px solid var(--forest);
+    border-top: 3px solid var(--ui-green);
   }
   .admin .dialog-side {
     width: 100%;
@@ -818,19 +918,19 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.6rem;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--ui-hair);
   border-radius: 8px;
-  background: #fff;
+  background: var(--ui-paper);
   cursor: pointer;
 }
 .admin .trade:has(:checked) {
-  border-color: var(--moss);
-  background: var(--sage);
+  border-color: var(--ui-accent);
+  background: var(--ui-sand);
 }
 .admin .trade input {
   width: 1.1rem;
   min-height: 1.1rem;
-  accent-color: var(--forest);
+  accent-color: var(--ui-green);
 }
 .admin .swatch {
   width: 1.9rem;
@@ -845,4 +945,9 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin .quick-card {
+    transition: none;
+  }
 }

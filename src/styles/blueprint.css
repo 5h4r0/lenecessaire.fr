@@ -81,6 +81,7 @@
 }
 .site-blueprint .site-header .wrap {
   min-height: 6.5rem;
+  padding-block: 0.9rem;
 }
 .site-blueprint .brand {
   --mark: linear-gradient(var(--text) 0 0);
@@ -221,6 +222,19 @@
 }
 .site-blueprint .offer-top {
   border-color: var(--accent);
+}
+
+/* Dans la boutique aussi, le prix se repère à sa couleur. */
+.site-blueprint .card .price {
+  color: color-mix(in srgb, var(--accent) 88%, #000);
+}
+.site-blueprint .columns img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+/* Après deux demi-largeurs, la section suivante reprend sa respiration. */
+.site-blueprint .flow > .side + .bg-plain {
+  padding-top: clamp(2.5rem, 1.6rem + 4cqi, 5rem);
 }
 
 /* Comptoir : papier sable, première case en béton. */
@@ -381,6 +395,9 @@
   }
 }
 @container (min-width: 50rem) {
+  .site-blueprint .grid:not(.grid-project):has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .site-blueprint .hero-split .hero-image img {
     aspect-ratio: 4 / 5;
   }

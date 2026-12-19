@@ -1,6 +1,7 @@
 import { createBlock } from '@/blocks/registry'
 import { richTextFrom } from '@/core/rich-text'
 import { LAYOUTS, link, section } from '@/starters/layouts'
+import { BLUEPRINT_THEME } from './theme'
 import { defineDemo } from './types'
 
 const day = [
@@ -83,16 +84,7 @@ export const MACON = defineDemo({
       text: 'Toujours joignables, et de bons conseils pour la terrasse. On les rappellera pour le garage.',
     },
   ],
-  theme: {
-    style: 'blueprint',
-    primary: '#3f5140',
-    accent: '#b5522b',
-    background: '#f6f5f0',
-    text: '#161614',
-    headingFont: 'grotesk',
-    bodyFont: 'grotesk',
-    radius: 8,
-  },
+  theme: BLUEPRINT_THEME,
   shop: { enabled: true, pickup: true, shipping: false },
   services: [
     {

@@ -21,6 +21,8 @@ import {
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { logoutAction } from '@/app/manage/actions'
+import type { AdminTheme } from '@/core/admin-theme'
+import { ThemeSwitch } from './theme-switch'
 
 type Props = {
   siteName: string
@@ -31,6 +33,7 @@ type Props = {
   demo: boolean
   shop: boolean
   newOrders: number
+  theme: AdminTheme
 }
 
 const LINKS = [
@@ -50,7 +53,7 @@ const LINKS = [
   { href: '/manage/account', label: 'Mon compte', icon: CircleUser },
 ]
 
-export function Sidebar({ siteName, owner, visitor, unread, demo, shop, newOrders }: Props) {
+export function Sidebar({ siteName, owner, visitor, unread, demo, shop, newOrders, theme }: Props) {
   const pathname = usePathname()
   const counts: Record<string, number> = {
     '/manage/messages': unread,
@@ -59,7 +62,7 @@ export function Sidebar({ siteName, owner, visitor, unread, demo, shop, newOrder
   return (
     <aside className="sidebar">
       <p className="sidebar-name">
-        {siteName}
+        <span className="mark">{siteName}</span>
         {demo && <span className="badge">Démo</span>}
       </p>
       <nav aria-label="Gestion du site">
@@ -79,6 +82,7 @@ export function Sidebar({ siteName, owner, visitor, unread, demo, shop, newOrder
         ))}
       </nav>
       <div className="sidebar-end">
+        <ThemeSwitch initial={theme} />
         <a href="/" target="_blank" rel="noopener">
           <ExternalLink size={18} aria-hidden="true" />
           <span>Voir le site</span>

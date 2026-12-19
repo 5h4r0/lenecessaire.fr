@@ -89,8 +89,6 @@ describe('démonstrations', () => {
   it('donne le style Artisan aux métiers du bâtiment', async () => {
     await applyStarter({ trade: 'macon', name: 'Test', demo: true, authorId: null })
     expect((await getSettings()).theme.style).toBe('artisan')
-    await seed('boutique')
-    expect((await getSettings()).theme.style).toBe('simple')
   })
 
   it('ouvre le comptoir du maçon et montre ses produits à l’accueil, en français seulement', async () => {
@@ -107,6 +105,13 @@ describe('démonstrations', () => {
     expect((await buildContext('en', settings, null)).products).toEqual([])
     const closed = { ...settings, shop: { ...settings.shop, enabled: false } }
     expect((await buildContext('fr', closed, null)).products).toEqual([])
+  })
+
+  it('donne la même charte aux deux démonstrations', async () => {
+    await seed('macon')
+    const { theme } = await getSettings()
+    await seed('boutique')
+    expect((await getSettings()).theme).toEqual(theme)
   })
 
   it('ouvre un compte de visite partagé, que les erreurs des autres ne bloquent pas', async () => {
