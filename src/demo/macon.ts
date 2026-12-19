@@ -1,6 +1,7 @@
 import { createBlock } from '@/blocks/registry'
 import { richTextFrom } from '@/core/rich-text'
 import { LAYOUTS, link, section } from '@/starters/layouts'
+import { customer } from './sales'
 import { BLUEPRINT_THEME } from './theme'
 import { defineDemo } from './types'
 
@@ -37,6 +38,28 @@ export const MACON = defineDemo({
     plans: 'Deux personnes en gilet de chantier relisent des plans',
     ceinture: 'Ceinture porte-outils d’un ouvrier',
     outils: 'Outils anciens rangés sur un établi',
+    'tuiles-plates': 'Tuiles plates anciennes couvertes de lichen',
+    'tuiles-rondes': 'Tuiles rondes aux tons orangés, en rangs serrés',
+    'tuiles-ecaille': 'Petites tuiles en écaille, du rose au brun',
+    'paves-beton': 'Pavés en béton rectangulaires et hexagonaux',
+    'paves-granit': 'Pavés de granit gris le long d’un trottoir',
+    'briques-neuves': 'Tas de briques rouges',
+    planches: 'Planches de bois grisées par le temps',
+    parquet: 'Lames de bois aux teintes brun-rouge',
+    'bois-debout': 'Blocs de bois empilés, vus en bout',
+    parement: 'Mur en pierres grises régulières',
+    metre: 'Mètre ruban rouge à manivelle',
+    gants: 'Gant de travail gris et jaune fluorescent',
+    boulon: 'Gros boulon en acier posé sur du bois',
+    cles: 'Clés plates anciennes accrochées à une planche',
+    rabot: 'Rabot et copeaux de bois',
+    'outils-anciens': 'Haches, marteaux et gants de cuir posés sur une table',
+    pelles: 'Deux pelles à main, l’une jaune, l’autre usée',
+    pelleteuse: 'Pelleteuse orange sur un terrain en chantier',
+    echafaudage: 'Ouvrier casqué au pied d’un échafaudage',
+    escalier: 'Escalier courbe en béton clair',
+    'mur-briques': 'Mur de briques rouges aux joints épais',
+    allee: 'Allée de jardin droite sous une arche',
   },
   business: {
     address: '14 rue des Bâtisseurs',
@@ -83,6 +106,18 @@ export const MACON = defineDemo({
       author: 'Jean-Paul R.',
       text: 'Toujours joignables, et de bons conseils pour la terrasse. On les rappellera pour le garage.',
     },
+    {
+      author: 'Amel T.',
+      text: 'La cour pavée est magnifique, et elle ne retient plus l’eau après la pluie.',
+    },
+    {
+      author: 'Didier F.',
+      text: 'J’ai trouvé au dépôt les mêmes tuiles que celles de ma grange. On m’a aidé à charger.',
+    },
+    {
+      author: 'Copropriété des Remparts',
+      text: 'Ravalement suivi de près, avec un point chaque vendredi. Aucune mauvaise surprise sur la facture.',
+    },
   ],
   theme: BLUEPRINT_THEME,
   shop: { enabled: true, pickup: true, shipping: false },
@@ -123,6 +158,40 @@ export const MACON = defineDemo({
         'Béton désactivé, dalles, pierre ou bois sur plots : nous vous montrons des exemples avant de choisir.',
       ],
     },
+    {
+      title: 'Terrassement',
+      excerpt: 'Décaissement, tranchées et préparation du terrain.',
+      cover: 'pelleteuse',
+      body: [
+        'Avant de construire, il faut un sol prêt : décapage de la terre végétale, fouilles, tranchées pour les réseaux et évacuation des déblais.',
+        'Nous repérons les réseaux enterrés avant le premier coup de pelle.',
+      ],
+    },
+    {
+      title: 'Façades et ravalement',
+      excerpt: 'Nettoyage, réparation et enduit, échafaudage compris.',
+      cover: 'echafaudage',
+      body: [
+        'Une façade protège la maison. Nous la nettoyons, reprenons les fissures et posons un enduit adapté au mur, à la chaux sur les murs anciens.',
+      ],
+    },
+    {
+      title: 'Escaliers en béton',
+      excerpt: 'Droits ou courbes, coulés sur place.',
+      cover: 'escalier',
+      body: [
+        'Nous traçons l’escalier en grandeur réelle sur le mur avant de coffrer : vous voyez la pente et la place qu’il prend avant de décider.',
+      ],
+    },
+    {
+      title: 'Pavage et allées',
+      excerpt: 'Cours, allées et bordures en pierre ou en béton.',
+      cover: 'paves-granit',
+      body: [
+        'Un pavage tient par ce qu’on ne voit pas : un fond bien compacté, une légère pente et des bordures solides.',
+        'Nous posons du neuf ou des pavés de récupération.',
+      ],
+    },
   ],
   projects: [
     {
@@ -152,6 +221,52 @@ export const MACON = defineDemo({
         'Le terrain était en pente : un muret retient la terre et sert de banc. La terrasse, légèrement inclinée, renvoie l’eau vers le jardin.',
       ],
       images: ['terrasse'],
+    },
+    {
+      title: 'Allée de jardin et arche',
+      excerpt: 'Vingt mètres d’allée stabilisée entre deux massifs.',
+      cover: 'allee',
+      body: [
+        'L’ancienne allée disparaissait sous l’herbe. Nous avons décaissé, posé une bordure discrète et un sol stabilisé qui laisse passer l’eau.',
+      ],
+      images: ['allee', 'paves-beton'],
+    },
+    {
+      title: 'Cour pavée de granit',
+      excerpt: 'Une cour de 60 m² en pavés de récupération.',
+      cover: 'paves-granit',
+      body: [
+        'Les pavés viennent d’une rue refaite par la commune voisine. Ils ont été triés, puis posés en rangs, avec une pente vers la grille.',
+      ],
+      images: ['paves-granit', 'pelleteuse'],
+    },
+    {
+      title: 'Escalier courbe en béton',
+      excerpt: 'Un escalier coulé en une seule fois, sans joint visible.',
+      cover: 'escalier',
+      body: [
+        'Le coffrage a demandé six jours, le coulage une matinée. Le béton est resté brut, simplement poncé.',
+      ],
+      images: ['escalier', 'plans'],
+    },
+    {
+      title: 'Ravalement d’un immeuble',
+      excerpt: 'Trois étages, une façade sur rue et une sur cour.',
+      cover: 'echafaudage',
+      body: [
+        'Après le nettoyage, plusieurs linteaux se sont révélés abîmés. Ils ont été repris avant l’enduit, avec l’accord de la copropriété.',
+        'Durée du chantier : sept semaines.',
+      ],
+      images: ['echafaudage', 'chantier'],
+    },
+    {
+      title: 'Mur de briques rejointoyé',
+      excerpt: 'Des joints refaits à la main sur un ancien atelier.',
+      cover: 'mur-briques',
+      body: [
+        'Les joints partaient en poussière. Nous les avons creusés, puis refaits à la chaux, dans la teinte d’origine.',
+      ],
+      images: ['mur-briques', 'briques'],
     },
   ],
   products: [
@@ -204,6 +319,240 @@ export const MACON = defineDemo({
       description: 'Massette, ciseau de briqueteur et gants en cuir pour les reprises à la maison.',
       photos: ['trousse'],
     },
+    {
+      name: 'Briques rouges neuves, lot de 100',
+      category: 'Matériaux',
+      priceCents: 8900,
+      stock: 18,
+      description: 'Briques pleines 22 × 10,5 × 5 cm, pour un muret, un barbecue ou une reprise.',
+      photos: ['briques-neuves'],
+    },
+    {
+      name: 'Tuiles plates anciennes, lot de 50',
+      category: 'Couverture',
+      priceCents: 7500,
+      stock: 12,
+      description: 'Récupérées sur une grange. Triées et sondées une par une.',
+      photos: ['tuiles-plates'],
+    },
+    {
+      name: 'Tuiles rondes, lot de 40',
+      category: 'Couverture',
+      priceCents: 6800,
+      stock: 9,
+      description: 'Terre cuite aux tons mêlés, pour une petite toiture ou un faîtage de mur.',
+      photos: ['tuiles-rondes'],
+    },
+    {
+      name: 'Tuiles écaille, le m²',
+      category: 'Couverture',
+      priceCents: 5900,
+      stock: 25,
+      description: 'Petites tuiles arrondies. Comptez environ 60 tuiles au mètre carré.',
+      photos: ['tuiles-ecaille'],
+    },
+    {
+      name: 'Pavés en béton, le m²',
+      category: 'Matériaux',
+      priceCents: 2600,
+      stock: 45,
+      description: 'Rectangulaires ou hexagonaux, 6 cm d’épaisseur. Passage de voiture possible.',
+      photos: ['paves-beton'],
+    },
+    {
+      name: 'Pavés de granit, le m²',
+      category: 'Matériaux',
+      priceCents: 7900,
+      stock: 16,
+      description: 'Pavés gris 14 × 14 cm, issus d’anciennes rues.',
+      photos: ['paves-granit'],
+    },
+    {
+      name: 'Pierres de parement, le m²',
+      category: 'Matériaux',
+      priceCents: 5200,
+      stock: 20,
+      description: 'Pierres grises sciées au dos, pour habiller un mur intérieur ou extérieur.',
+      photos: ['parement'],
+    },
+    {
+      name: 'Planches de grange, le m²',
+      category: 'Bois',
+      priceCents: 4400,
+      stock: 7,
+      description: 'Bois grisé naturellement, brossé. Largeurs mélangées de 12 à 20 cm.',
+      photos: ['planches'],
+    },
+    {
+      name: 'Lames de plancher anciennes, le m²',
+      category: 'Bois',
+      priceCents: 6200,
+      stock: 8,
+      description: 'Pin ancien aux tons chauds, déclouté et trié. Longueurs de 1 à 2,5 m.',
+      photos: ['parquet'],
+    },
+    {
+      name: 'Pavés de bois debout, lot de 30',
+      category: 'Bois',
+      priceCents: 4900,
+      stock: 6,
+      description: 'Anciens pavés d’atelier en chêne. Très beaux en dessus de table ou en bordure.',
+      photos: ['bois-debout'],
+    },
+    {
+      name: 'Mètre ruban à manivelle, 20 m',
+      category: 'Outillage',
+      priceCents: 2700,
+      stock: 11,
+      description: 'Boîtier fermé, crochet en bout de ruban. Pour les cours et les jardins.',
+      photos: ['metre'],
+    },
+    {
+      name: 'Gants de chantier haute visibilité',
+      category: 'Outillage',
+      priceCents: 1400,
+      stock: 34,
+      description: 'Paume en cuir, manchette fluorescente. Tailles 8 à 11, à préciser au retrait.',
+      photos: ['gants'],
+    },
+    {
+      name: 'Boulons d’ancrage, lot de 4',
+      category: 'Outillage',
+      priceCents: 1900,
+      stock: 28,
+      description: 'Acier zingué, écrous et rondelles fournis. Pour fixer un poteau ou une poutre.',
+      photos: ['boulon'],
+    },
+    {
+      name: 'Jeu de clés anciennes',
+      category: 'Outillage',
+      priceCents: 4500,
+      stock: 0,
+      description:
+        'Six clés à frapper, dérouillées et huilées. Vendu, un autre jeu est en préparation.',
+      photos: ['cles'],
+    },
+    {
+      name: 'Petit rabot de menuisier',
+      category: 'Outillage',
+      priceCents: 5500,
+      stock: 4,
+      description: 'Fer affûté, semelle redressée : prêt à servir.',
+      photos: ['rabot'],
+    },
+    {
+      name: 'Lot d’outils anciens',
+      category: 'Outillage',
+      priceCents: 9500,
+      stock: 1,
+      description:
+        'Haches, marteaux et pinces d’un ancien atelier. Pièce unique, vendue en un seul lot.',
+      photos: ['outils-anciens'],
+    },
+    {
+      name: 'Pelles à main, lot de 2',
+      category: 'Outillage',
+      priceCents: 1600,
+      stock: 15,
+      description: 'Une neuve et une qui a déjà vécu. Parfaites pour gâcher de petites quantités.',
+      photos: ['pelles'],
+    },
+  ],
+  posts: [
+    {
+      title: 'Un nouveau lot de tuiles au comptoir',
+      excerpt: 'Tuiles plates, rondes et en écaille, triées et prêtes à partir.',
+      cover: 'tuiles-plates',
+      body: [
+        'Nous avons démonté une grange et gardé tout ce qui pouvait resservir. Les tuiles ont été sondées une par une.',
+        'Pensez à venir avec une photo ou une tuile de chez vous : la teinte change beaucoup d’un toit à l’autre.',
+      ],
+      daysAgo: 3,
+    },
+    {
+      title: 'Fissure dans un mur : quand s’inquiéter ?',
+      excerpt: 'Trois questions à se poser avant d’appeler un maçon.',
+      cover: 'mur-briques',
+      body: [
+        'Une fissure fine et ancienne est souvent sans gravité. Elle mérite un avis si elle s’élargit, si on peut y glisser une pièce de monnaie ou si elle traverse le mur.',
+        'Un trait de crayon daté à chaque bout suffit pour voir si elle avance.',
+      ],
+      daysAgo: 16,
+    },
+    {
+      title: 'Une mini-pelle rejoint l’équipe',
+      excerpt: 'Les petits terrassements se font désormais sans sous-traitant.',
+      cover: 'pelleteuse',
+      body: [
+        'Les délais raccourcissent pour les tranchées, les allées et les petites fondations, et vous gardez le même interlocuteur du début à la fin.',
+      ],
+      daysAgo: 34,
+    },
+    {
+      title: 'La cour pavée est terminée',
+      excerpt: 'Soixante mètres carrés de granit, posés en trois semaines.',
+      cover: 'paves-granit',
+      body: [
+        'Le chantier est visible dans nos réalisations. Il reste quelques mètres carrés de pavés, disponibles au comptoir.',
+      ],
+      daysAgo: 58,
+    },
+    {
+      title: 'Pourquoi nous gardons les vieux matériaux',
+      excerpt: 'Ils sont solides, beaux, et déjà là.',
+      cover: 'outils-anciens',
+      body: [
+        'Une brique de cent ans a déjà prouvé qu’elle tenait. La trier prend du temps, mais évite d’en fabriquer une nouvelle.',
+        'C’est ainsi qu’est né le comptoir des matériaux, ouvert à tous aux heures du dépôt.',
+      ],
+      daysAgo: 90,
+    },
+  ],
+  customers: [
+    customer('Alain Besson', '6 rue des Carriers', '45000', 'Villebourg'),
+    customer('Brigitte Noël', '17 rue du Pont', '45000', 'Villebourg'),
+    customer('Cédric Vidal', '3 chemin de la Plaine', '45120', 'Saint-Aubin'),
+    customer('Delphine Aubry', '48 rue Haute', '45230', 'Montclair'),
+    customer('Étienne Gros', '10 route de la Forêt', '45310', 'Les Essarts'),
+    customer('Fatou Diallo', '25 rue des Jardins', '45000', 'Villebourg'),
+    customer('Gérard Masson', '1 hameau du Bas', '45310', 'Les Essarts'),
+    customer('Hélène Royer', '13 rue Neuve', '45000', 'Villebourg'),
+    customer('Ismaël Costa', '29 avenue de la Gare', '45000', 'Villebourg'),
+    customer('Jeanne Picard', '8 rue de l’Église', '45120', 'Saint-Aubin'),
+    customer('Kevin Roche', '52 rue du Stade', '45000', 'Villebourg'),
+    customer('Laure Bertin', '4 allée des Chênes', '45230', 'Montclair'),
+    customer('Mathieu Leduc', '21 rue des Tisserands', '45000', 'Villebourg'),
+    customer('Nora Haddou', '16 place du Marché', '45000', 'Villebourg'),
+    customer('Olivier Simon', '35 route du Lavoir', '45230', 'Montclair'),
+    customer('Patricia Klein', '7 rue des Prés', '45120', 'Saint-Aubin'),
+    customer('Quentin Arnaud', '2 impasse du Puits', '45000', 'Villebourg'),
+    customer('Rachel Meunier', '44 boulevard du Parc', '45000', 'Villebourg'),
+    customer('Sylvain Hubert', '9 chemin des Vignes', '45310', 'Les Essarts'),
+    customer('Valérie Joly', '31 rue de la Fontaine', '45000', 'Villebourg'),
+  ],
+  messages: [
+    {
+      customer: 3,
+      daysAgo: 1,
+      text: 'Bonjour, je voudrais un devis pour une terrasse d’environ 25 m² à Montclair. Le terrain est presque plat.',
+    },
+    {
+      customer: 13,
+      daysAgo: 2,
+      text: 'Bonjour, une fissure est apparue au-dessus de ma porte d’entrée. Pouvez-vous passer la voir ?',
+    },
+    {
+      customer: 6,
+      daysAgo: 3,
+      text: 'Il me faudrait 12 m² de lames de plancher. Aurez-vous bientôt la quantité ?',
+    },
+    { customer: 10, daysAgo: 9, text: 'Merci pour les briques, tout était prêt à mon arrivée.' },
+    {
+      customer: 17,
+      daysAgo: 18,
+      text: 'Intervenez-vous pour refaire une allée de 15 mètres, avec une petite pente ?',
+    },
+    { customer: 0, daysAgo: 31, text: 'Faut-il un permis pour une extension de 18 m² ?' },
   ],
   pages: ({ pages, photo }) => {
     const { action, ending, steps, services } = LAYOUTS.works
@@ -236,6 +585,7 @@ export const MACON = defineDemo({
           limit: 3,
           width: 'half',
         }),
+        createBlock('collection', { title: 'Conseils et nouvelles', source: 'POST', limit: 3 }),
         createBlock('steps', {
           title: 'Comment se passe un chantier',
           width: 'half',
@@ -313,7 +663,7 @@ export const MACON = defineDemo({
             content: [
               ...section(
                 'Site de démonstration',
-                'Ce site montre le CMS Le Nécessaire. L’entreprise, les personnes, les avis, les réalisations et les coordonnées sont fictifs, et aucun paiement réel n’est possible. Les photos sont libres de droits (StockSnap, licence CC0).',
+                'Ce site montre le CMS Le Nécessaire. L’entreprise, les personnes, les avis, les réalisations et les coordonnées sont fictifs, et aucun paiement réel n’est possible. Les photos sont libres de droits (StockSnap et Wikimedia Commons, licence CC0).',
               ),
               ...section(
                 'Éditeur du site',

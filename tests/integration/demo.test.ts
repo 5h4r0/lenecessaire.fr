@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import path from 'node:path'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEMO_ACCOUNT } from '@/core/demo-account'
 import { findPlaceholders } from '@/core/placeholders'
 import { isShopOpen } from '@/core/shop'
@@ -9,6 +9,8 @@ import { createPasswordReset, login, userFromToken } from '@/server/auth'
 import { db } from '@/server/db'
 import { seedDemo } from '@/server/demo'
 import * as documents from '@/server/documents'
+import { sendMail } from '@/server/mail'
+import { listOrders } from '@/server/orders'
 import { buildContext } from '@/server/render-context'
 import { getSettings, saveSettings } from '@/server/settings'
 import { applyStarter } from '@/server/starter'
@@ -24,6 +26,8 @@ const snapshot = async () => ({
   documents: await db.document.count(),
   media: await db.media.count(),
   products: await db.product.count(),
+  orders: await db.order.count(),
+  messages: await db.contactMessage.count(),
   files: (await readdir(path.resolve('data/test/media'))).length,
 })
 
@@ -62,6 +66,50 @@ describe('démonstrations', () => {
     for (const product of products) expect(product.photos.length).toBeGreaterThan(0)
   })
 
+  it.each(Object.keys(DEMOS))(
+    '%s a une trentaine de ventes et une vingtaine de clients',
+    async (id) => {
+      await seed(id)
+      const { shop } = await getSettings()
+      const orders = await listOrders()
+      expect(orders).toHaveLength(30)
+      expect(new Set(orders.map((order) => order.email)).size).toBe(20)
+      for (const order of orders) {
+        // Une fausse vente ne doit jamais prévenir une vraie personne.
+        expect(order.email).toMatch(/^[a-z.]+@example\.com$/)
+        expect(order.createdAt.getTime()).toBeLessThan(Date.now())
+        expect(shop.shipping || order.delivery === 'PICKUP').toBe(true)
+        expect(new Set(order.items.map((item) => item.name)).size).toBe(order.items.length)
+        const sum = order.items.reduce((total, item) => total + item.priceCents * item.quantity, 0)
+        expect(order.totalCents).toBe(sum + order.shippingCents)
+      }
+      // Aucune vente en attente : elle serait aussitôt annulée, faute de paiement.
+      expect(new Set(orders.map((order) => order.status))).toEqual(
+        new Set(['PAID', 'PREPARED', 'DONE', 'REFUNDED']),
+      )
+      const next = await db.order.create({
+        data: {
+          name: 'Suite',
+          email: 'suite@test.fr',
+          delivery: 'PICKUP',
+          shippingCents: 0,
+          totalCents: 100,
+          expiresAt: new Date(),
+        },
+        select: { number: true },
+      })
+      expect(next.number).toBe(31)
+    },
+  )
+
+  it('n’envoie aucun e-mail aux faux clients, même sans envoi réglé', async () => {
+    const mail = { fromName: 'Test', subject: 'Test', text: 'Test' }
+    vi.stubEnv('SMTP_HOST', '')
+    await expect(sendMail({ ...mail, to: ['agathe.perrin@example.com'] })).resolves.toBeUndefined()
+    await expect(sendMail({ ...mail, to: ['client@test.fr'] })).rejects.toThrow('non réglé')
+    vi.unstubAllEnvs()
+  })
+
   it('remet à neuf sans accumuler de fichiers', async () => {
     await seed('boutique')
     const first = await snapshot()
@@ -71,7 +119,7 @@ describe('démonstrations', () => {
     await documents.createDocument({ type: 'PAGE', title: 'Page d’un visiteur' })
     await seed('boutique')
     expect(await snapshot()).toEqual(first)
-    expect(await db.contactMessage.count()).toBe(0)
+    expect(await db.contactMessage.count({ where: { name: 'Visiteur' } })).toBe(0)
   })
 
   it('garde l’e-mail du site, qui reçoit les messages', async () => {
@@ -100,7 +148,7 @@ describe('démonstrations', () => {
     expect(hero?.type === 'hero' && hero.facts.length).toBe(3)
 
     const { products, media } = await buildContext('fr', settings, home?.content)
-    expect(products).toHaveLength(6)
+    expect(products).toHaveLength(23)
     for (const product of products) expect(media[product.photo ?? '']).toBeDefined()
     expect((await buildContext('en', settings, null)).products).toEqual([])
     const closed = { ...settings, shop: { ...settings.shop, enabled: false } }

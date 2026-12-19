@@ -24,8 +24,12 @@ const config = () => {
 
 export const isMailReady = (): boolean => config() !== null
 
+/** Domaines réservés aux exemples : les faux clients des démos, personne au bout. */
+const RESERVED = /@example\.(com|net|org)$/i
+
 /** Texte brut seulement : rien de ce qu'écrit un visiteur n'est interprété. */
 export async function sendMail({ to, fromName, subject, text, replyTo }: Mail): Promise<void> {
+  if (to.length > 0 && to.every((address) => RESERVED.test(address))) return
   const smtp = config()
   if (!smtp) throw new Error('Envoi d’e-mails non réglé (SMTP_HOST, SMTP_PASSWORD, MAIL_FROM).')
   if (to.length === 0) throw new Error('Aucun destinataire.')

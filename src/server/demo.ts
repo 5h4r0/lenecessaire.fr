@@ -7,6 +7,7 @@ import { DEMO_ACCOUNT } from '@/core/demo-account'
 import { UserError } from '@/core/errors'
 import { richTextFrom } from '@/core/rich-text'
 import { slugify } from '@/core/slug'
+import { buildOrders, customerEmail, customerPhone } from '@/demo/sales'
 import type { DemoClient, DemoEntry } from '@/demo/types'
 import { LAYOUTS, link } from '@/starters/layouts'
 import { findTrade } from '@/starters/trades'
@@ -16,6 +17,8 @@ import { storeMedia } from './media'
 import { hashPassword } from './secrets'
 import { getSettings, patchSettings } from './settings'
 import { applyStarter, type StarterPages } from './starter'
+
+const DAY = 24 * 60 * 60 * 1000
 
 const mediaRoot = () =>
   path.resolve(/* turbopackIgnore: true */ process.env.DATA_DIR ?? './data', 'media')
@@ -88,6 +91,14 @@ export async function seedDemo(client: DemoClient, photosDir: string): Promise<v
       createBlock('gallery', { images: project.images.map(photo) }),
     ])
 
+  for (const { daysAgo, ...post } of client.posts) {
+    const id = await addEntry('POST', post, photo, entryBlocks(post, photo))
+    await db.version.updateMany({
+      where: { documentId: id },
+      data: { publishedAt: new Date(Date.now() - daysAgo * DAY) },
+    })
+  }
+
   for (const [role, blocks] of Object.entries(client.pages({ pages, photo }))) {
     const id = pages[role as keyof StarterPages]
     if (!id || !blocks) continue
@@ -104,6 +115,41 @@ export async function seedDemo(client: DemoClient, photosDir: string): Promise<v
         online: true,
       },
     })
+  await addSales(client)
+}
+
+/** Clients, ventes et messages : le back-office d'un commerce qui tourne. */
+async function addSales({ customers, messages }: DemoClient) {
+  const [{ shop }, products] = await Promise.all([
+    getSettings(),
+    db.product.findMany({
+      orderBy: { slug: 'asc' },
+      select: { id: true, name: true, priceCents: true },
+    }),
+  ])
+  const orders = buildOrders(customers, products, shop, new Date())
+  for (const { items, ...order } of orders)
+    await db.order.create({ data: { ...order, items: { create: items } }, select: { id: true } })
+  // Numéros donnés à la main : la prochaine vraie commande doit prendre la suite.
+  await db.$queryRaw`
+    SELECT setval(pg_get_serial_sequence('orders', 'number'), ${orders.length}::bigint)::text`
+
+  for (const { customer, daysAgo, text } of messages) {
+    const author = customers[customer]
+    if (!author) throw new Error(`Client inconnu : ${customer}`)
+    const createdAt = new Date(Date.now() - daysAgo * DAY)
+    await db.contactMessage.create({
+      data: {
+        name: author.name,
+        email: customerEmail(author),
+        phone: customerPhone(customer),
+        message: text,
+        createdAt,
+        readAt: daysAgo > 3 ? createdAt : null,
+      },
+      select: { id: true },
+    })
+  }
 }
 
 /**
@@ -132,17 +178,18 @@ const entryBlocks = (entry: DemoEntry<string>, photo: (key: string) => string): 
 ]
 
 async function addEntry(
-  type: 'SERVICE' | 'PROJECT',
+  type: 'SERVICE' | 'PROJECT' | 'POST',
   entry: DemoEntry<string>,
   photo: (key: string) => string,
   blocks: Block[],
-) {
+): Promise<string> {
   const doc = await createDocument({
     type,
     title: entry.title,
     content: { excerpt: entry.excerpt, cover: photo(entry.cover), blocks },
   })
   await publishDocument(doc.id, null)
+  return doc.id
 }
 
 async function fill(id: string, blocks: Block[]) {

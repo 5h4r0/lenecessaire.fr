@@ -1,6 +1,7 @@
 import type { Block } from '@/blocks/schema'
 import type { SiteSettingsData } from '@/core/settings'
 import type { StarterPages } from '@/server/starter'
+import type { DemoCustomer, DemoMessage } from './sales'
 
 /**
  * Faux client de démonstration. Tout y est fictif : l'entreprise, les personnes,
@@ -30,6 +31,10 @@ export type DemoClient<K extends string = string> = {
   shop?: Partial<SiteSettingsData['shop']>
   services: DemoEntry<NoInfer<K>>[]
   projects: (DemoEntry<NoInfer<K>> & { images: NoInfer<K>[] })[]
+  posts: (DemoEntry<NoInfer<K>> & { daysAgo: number })[]
+  /** Vingt clients, qui passent les trente ventes de `sales.ts`. */
+  customers: DemoCustomer[]
+  messages: DemoMessage[]
   products: {
     name: string
     category: string
