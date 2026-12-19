@@ -8,8 +8,8 @@
   },
   "scripts": {
     "dev": "next dev -p 3100 -H 127.0.0.1",
-    "build": "next build && pnpm build:seed",
-    "build:seed": "esbuild scripts/demo-seed.ts --bundle --platform=node --format=esm --target=node22 --conditions=react-server --external:sharp --external:pg --external:pg-native --log-level=warning --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=.next/standalone/demo-seed.mjs",
+    "build": "next build && pnpm build:scripts",
+    "build:scripts": "esbuild scripts/demo-seed.ts scripts/create-site.ts scripts/create-user.ts --bundle --platform=node --format=esm --target=node22 --conditions=react-server --external:sharp --external:pg --external:pg-native --log-level=warning --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outdir=.next/standalone --out-extension:.js=.mjs",
     "start": "cp -r .next/static .next/standalone/.next/ && HOSTNAME=127.0.0.1 PORT=3100 node --env-file=.env .next/standalone/server.js",
     "type-check": "tsc --noEmit",
     "check": "biome check . --diagnostic-level=error",

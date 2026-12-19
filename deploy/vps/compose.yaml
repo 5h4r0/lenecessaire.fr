@@ -50,6 +50,23 @@ services:
     volumes:
       - boutique-data:/data
 
+  # Migrations de la base : jamais lancées par `up`, seulement à la demande, avec
+  # `docker compose run --rm migrate-macon`. Image à part (Dockerfile.migrate).
+  migrate-macon: &migrate
+    image: lenecessaire-migrate:latest
+    profiles: [migrate]
+    env_file: macon.env
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+    mem_limit: 320m
+
+  migrate-boutique:
+    <<: *migrate
+    env_file: boutique.env
+
 volumes:
   pgdata:
   macon-data:

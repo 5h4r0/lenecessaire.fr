@@ -1,8 +1,12 @@
-# Liste blanche : seule la sortie du build entre dans l'image.
+# Liste blanche : seule la sortie du build entre dans l'image du site. Les trois
+# dernières lignes servent à Dockerfile.migrate.
 *
 !.next/standalone
 !.next/static
 !demo/photos
+!prisma
+!prisma.config.ts
+!package.json
 # Next.js copie .env et les médias locaux dans standalone : jamais dans l'image.
 .next/standalone/.env*
 .next/standalone/data

@@ -89,8 +89,8 @@ comptoir de six produits fictifs. Écarts voulus avec la maquette : ni étoiles 
 logos de certification (inventés), ni cote chiffrée sur la photo.
 
 Reste pour le sprint 8 : la CI qui construit l'image, les clés Stripe de test
-pour payer en ligne, la migration de la base outillée dans l'image, et
-kadath.fr.
+pour payer en ligne, et kadath.fr. Les migrations de la base ont leur image
+(`Dockerfile.migrate`) depuis le 19/12/2026 : voir `deploy/README.md`.
 
 ### Sprint 7 bis : décisions du 11/12/2026
 
