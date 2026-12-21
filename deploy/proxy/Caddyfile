@@ -2,6 +2,18 @@
 # sans coupure : plus besoin de certbot. Après modification :
 #   docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 
+# Sondes automatiques : fichiers cachés (/.env, /.git), PHP, WordPress, outils
+# d'administration. Aucun site d'ici n'a ces adresses : la connexion est coupée
+# sans réponse, avant d'atteindre l'application. /.well-known/ reste ouvert (norme
+# web, certificats). Avant d'héberger un site PHP, ne pas lui importer ce filtre.
+(no_probes) {
+	@probes {
+		path_regexp (?i)(/\.|\.(php[0-9]?|phtml|aspx?|jsp|cgi|env|sql|bak|old|ini|log)(/|$)|/wp-(admin|content|includes|login|json|config)|/(wordpress|phpmyadmin|administrator|cgi-bin|xmlrpc|actuator|vendor|@fs|@id|@vite)(/|$))
+		not path /.well-known/*
+	}
+	abort @probes
+}
+
 # Démonstrations fermées aux robots : Google, Bing, robots d'IA et autres
 # robots d'indexation reçoivent un refus, et chaque réponse porte « noindex ».
 # Un robot qui cache son identité passe, mais tombe sur robots.txt et noindex.
@@ -22,6 +34,7 @@
 # tentatives) : le proxy la fixe lui-même, jamais le navigateur.
 (lenecessaire) {
 	import https_only
+	import no_probes
 	import no_robots
 	# Un peu plus que le plus gros fichier accepté (60 Mo) : au-delà, la requête
 	# est coupée avant d'atteindre l'application.
@@ -34,6 +47,7 @@
 }
 
 sharo.fr {
+	import no_probes
 	reverse_proxy zombiezone-frontend-1:80
 }
 
@@ -49,6 +63,7 @@ lenecessaire.fr, www.lenecessaire.fr {
 			root * /srv/status
 			file_server
 		}
+		import no_probes
 		import no_robots
 		redir https://demo-macon.lenecessaire.fr/ 302
 	}

@@ -45,6 +45,10 @@ sur le poste parce qu'il manque de mémoire pour `next build` :
   démonstrations, grâce à l'enregistrement DNS `*` vers `82.165.180.54` chez
   GoDaddy. Le compte de visite est affiché sur leur page de connexion.
 - `lenecessaire.fr` et `www` : redirigent vers la maçonnerie.
+- **Sondes coupées** : les adresses que visent les attaques automatiques (`/.env`,
+  `*.php`, `/wp-admin`…) sont coupées sans réponse, sur tous les sites, sharo.fr
+  compris (`no_probes` dans le `Caddyfile`). Un site PHP hébergé ici ne devrait
+  pas importer ce filtre.
 - **Robots refusés** : Caddy répond 403 aux robots connus (Google, Bing, IA…) et
   ajoute `X-Robots-Tag: noindex` partout. L'application, en démonstration, sert
   un `robots.txt` qui ferme tout et des pages en `noindex`.
@@ -398,6 +402,7 @@ ssh vps 'cd ~/lenecessaire && docker compose restart macon'
 | Symptôme | Piste |
 | --- | --- |
 | 502 | Le site est arrêté ou redémarre : `docker compose ps`, puis son journal |
+| 000 dans `curl`, connexion coupée dans le navigateur | L'adresse ressemble à une sonde : voir `no_probes` dans le `Caddyfile` |
 | 403 | Caddy a pris la visite pour un robot : ajouter `-A 'Mozilla/5.0'` à `curl` |
 | « Site momentanément indisponible » | La base ne répond pas : `docker compose ps db` |
 | « column … does not exist » dans le journal | Une migration n'a pas été passée |
