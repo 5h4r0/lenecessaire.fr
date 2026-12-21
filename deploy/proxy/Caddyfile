@@ -46,8 +46,11 @@
 	}
 }
 
+# Compression faite ici : le nginx de z0mbiez0ne n'en fait plus dès qu'une requête
+# passe par un proxy (`gzip_proxied`). Les démos, elles, compressent toutes seules.
 sharo.fr {
 	import no_probes
+	encode zstd gzip
 	reverse_proxy zombiezone-frontend-1:80
 }
 
