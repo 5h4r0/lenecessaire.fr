@@ -25,7 +25,8 @@ html[data-theme="dark"] {
   --ui-accent-hover: light-dark(#96411f, #f0a27e);
   --ui-on-accent: light-dark(#fff, #161614);
   --ui-red: light-dark(#a3231c, #ff9d90);
-  --ui-side: light-dark(#3f5140, #232b23);
+  /* --ui-side: light-dark(#3f5140, #232b23); */
+  --ui-side: light-dark(#021114, #021114);
   --ui-side-hover: light-dark(#50654f, #323d32);
   --ui-on-side: #f6f5f0;
   --ui-lift:
